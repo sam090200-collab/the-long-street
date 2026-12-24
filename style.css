@@ -2,17 +2,30 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 body { margin: 0; height: 100vh; overflow: hidden; background: var(--night); color: var(--paper); font: 18px/1.5 Georgia, 'Times New Roman', serif; }
-#street { position: fixed; inset: 0; width: 100%; height: 100%; }
-#world { transition: transform 4s ease-in-out; }
-.glow { opacity: 0; transition: opacity 3s; }
-.stop.lit .glow { opacity: calc(1 - var(--calm) * .65); }
-.window, .flame { fill: #27304a; transition: fill 3s; }
-.stop.lit .window, .stop.lit .flame { fill: var(--lamp); }
+#stage { position: fixed; left: 50%; top: 50%; width: 1280px; height: 720px; margin: -360px 0 0 -640px; scale: max(calc(100vw / 1280px), calc(100vh / 720px)); overflow: hidden; }
+#world { position: absolute; width: 1904px; height: 1328px; background: url(art/street-night.webp); transition: translate 7s ease-in-out; }
+/* Each lamp uncovers a round patch of the lamplit painting. */
+.lamp { position: absolute; inset: 0; background: url(art/street-lit.webp); mask: radial-gradient(circle 330px at var(--x) var(--y), #000 0, rgb(0 0 0 / .55) 35%, transparent 100%); opacity: 0; transition: opacity 4s; }
+.lamp.lit { opacity: calc(1 - var(--calm) * .5); }
+#residents img { position: absolute; right: 250px; bottom: 34px; height: 400px; opacity: 0; filter: brightness(.62) sepia(.25) saturate(.9); transition: opacity 3s; }
+#residents img.here { opacity: 1; }
+#feng { position: absolute; left: 300px; bottom: 22px; width: 296px; height: 440px; transition: left 6s ease-in-out; }
+#feng::before { content: ''; position: absolute; left: -262px; top: -156px; width: 620px; height: 620px; background: radial-gradient(circle, rgb(255 196 104 / .42), transparent 66%); mix-blend-mode: screen; opacity: calc(1 - var(--calm) * .45); transition: opacity 3s; }
+#feng img { position: absolute; height: 440px; filter: brightness(.72) sepia(.2); }
+#lantern { position: absolute; left: 18px; top: 92px; width: 60px; transform-origin: 50% 0; animation: sway 5s ease-in-out infinite alternate; }
+@keyframes sway { from { rotate: -3deg; } to { rotate: 3deg; } }
+body[data-scene=door] #feng, body[data-scene=door] #residents { opacity: 0; }
+/* The ending: everyone is on the steps, under the one lamp that stays on. */
+body[data-scene=ending] #dark { opacity: 0; }
+body[data-scene=ending] #world { translate: 0 -500px !important; }
+body[data-scene=ending] #feng { left: 830px; }
+body[data-scene=ending] .lamp:last-child { opacity: 1; mask: radial-gradient(circle 900px at 420px 850px, #000 0, rgb(0 0 0 / .8) 50%, transparent 100%); }
 #dark { position: fixed; inset: 0; background: #000; opacity: calc(var(--calm) * .3); pointer-events: none; transition: opacity 3s; }
 body[data-scene=closed] #dark { opacity: 1; transition: opacity 8s; }
 
 #door { position: fixed; inset: 0; margin: auto; width: min(660px, 92vw); height: fit-content; max-height: 96vh; overflow: auto; padding: 28px 36px; background: rgb(11 16 32 / .88); border-radius: 14px; }
 body:not([data-scene=door]) #door { display: none; }
+.logo { float: right; width: 108px; margin: -6px -8px 0 0; }
 h1 { margin: 0 0 6px; font-size: 40px; font-weight: normal; }
 h2 { margin: 0 0 4px; font-size: 18px; color: var(--lamp); font-weight: normal; }
 .lead { margin: 0 0 14px; font-size: 20px; }
@@ -26,7 +39,7 @@ button.primary { background: var(--lamp); border-color: var(--lamp); color: #221
 button.quiet { background: none; }
 button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 
-#line { position: fixed; left: 50%; top: 15%; translate: -50%; width: min(820px, 86vw); margin: 0; text-align: center; text-wrap: balance; font-size: 30px; line-height: 1.4; transition: opacity 1.2s; opacity: calc(1 - var(--calm) * .35); }
+#line { position: fixed; left: 50%; top: 7%; translate: -50%; width: min(820px, 86vw); margin: 0; text-align: center; text-wrap: balance; font-size: 30px; line-height: 1.4; text-shadow: 0 0 12px #000, 0 2px 6px #000; transition: opacity 1.2s; opacity: calc(1 - var(--calm) * .35); }
 body[data-scene=door] #line { display: none; }
 #panel { position: fixed; left: 20px; bottom: 20px; display: flex; gap: 14px; align-items: center; padding: 12px 16px 12px 12px; background: rgb(11 16 32 / .85); border-radius: 12px; font-family: 'Segoe UI', sans-serif; }
 #panel p { margin: 0; }
@@ -37,4 +50,4 @@ body[data-scene=door] #line { display: none; }
 #meter { height: 6px; background: #2a3353; border-radius: 3px; margin-top: 6px; }
 #meter i { display: block; height: 100%; width: calc(var(--calm) * 100%); background: var(--lamp); border-radius: 3px; transition: width 1s; }
 #controls { position: fixed; right: 20px; bottom: 20px; display: flex; gap: 10px; }
-@media (prefers-reduced-motion: reduce) { #world { transition: none; } }
+@media (prefers-reduced-motion: reduce) { #world { transition: none; } #lantern { animation: none; } }

@@ -46,29 +46,23 @@ function showDoor() {
 }
 
 // ---- the street ----
-const GAP = 520;
+const HOME = [235, 440]; // the lamp by Havenby's own door, never turned down
+const LAMPS = [...STREET.map((s) => s.lamp), HOME];
 function drawStreet() {
-  const walls = ['#1a2239', '#1d2036', '#17243a', '#20233f'];
-  $('street').innerHTML = `
-    <defs><radialGradient id="g"><stop offset="0" stop-color="#ffcf7a" stop-opacity=".75"/><stop offset="1" stop-color="#ffcf7a" stop-opacity="0"/></radialGradient></defs>
-    ${Array.from({ length: 60 }, (_, i) => `<circle cx="${(i * 397) % 1280}" cy="${(i * 211) % 380}" r="${1 + (i % 3) * .4}" fill="#cdd6f5" opacity="${.2 + (i % 5) * .1}"/>`).join('')}
-    <g id="world">${STREET.map((_, i) => {
-      const x = i * GAP, h = 190 + (i * 67) % 110, w = 230 + (i * 41) % 60, top = 640 - h;
-      const windows = [0, 1].map((c) => `<rect class="window" x="${x - w + 40 + c * 90}" y="${top + 50}" width="42" height="56" rx="3"/>`).join('');
-      return `<g class="stop" data-stop="${i}">
-        <path d="M${x - w} 640V${top}l${w / 2} -${50 + (i * 29) % 50}l${w / 2} ${50 + (i * 29) % 50}V640z" fill="${walls[i % 4]}"/>${windows}
-        <rect x="${x - w / 2 - 22}" y="560" width="44" height="80" rx="4" fill="#0f1526"/>
-        <circle class="glow" cx="${x + 70}" cy="420" r="230" fill="url(#g)"/>
-        <path d="M${x + 67} 640V440h6V640z" fill="#39415c"/><path d="M${x + 56} 440l4 -36h20l4 36z" fill="#39415c"/>
-        <rect class="flame" x="${x + 63}" y="410" width="14" height="26" rx="6"/></g>`;
-    }).join('')}</g>
-    <rect y="638" width="1280" height="82" fill="#0a0e1b"/>`;
+  $('lamps').innerHTML = LAMPS.map(([x, y]) => `<div class="lamp lit" style="--x:${x}px;--y:${y}px"></div>`).join('');
 }
-const stops = () => document.querySelectorAll('.stop');
+// Moves the painting so this stop's lamp hangs above and to the right of Feng.
+function walkTo(stop, who = STREET[stop]?.who) {
+  const [x, y] = LAMPS[stop];
+  const at = (v, size, view, want) => Math.min(0, Math.max(view - size, want - v)); // never past the painting's edge
+  $('world').style.translate = `${at(x, 1904, 1280, 760)}px ${at(y, 1328, 720, 330)}px`;
+  for (const img of document.querySelectorAll('#residents img')) img.classList.toggle('here', img.dataset.who === who);
+}
 function lightFrom(stop) {
-  stops().forEach((el, i) => el.classList.toggle('lit', i >= stop));
-  $('world').style.transform = `translateX(${640 - stop * GAP}px)`;
+  document.querySelectorAll('.lamp').forEach((el, i) => el.classList.toggle('lit', i >= stop));
+  walkTo(stop);
 }
+const lampOut = (stop) => document.querySelectorAll('.lamp')[stop].classList.remove('lit');
 
 // ---- voice ----
 // Narration is recorded (audio/<id>.mp3). A missing clip falls back to the computer's voice, then to captions alone.
@@ -184,7 +178,7 @@ async function begin(useCamera) {
     if (line.first) lightFrom(line.stop);
     await speak(`line-${i}`, line.text, calm);
     if (me.stopped) break; // interrupted: keep this line as the place, so it is heard again
-    if (line.last) stops()[line.stop].classList.remove('lit');
+    if (line.last) lampOut(line.stop);
     i = (i + 1) % LINES.length;
     why = i === 0 ? 'ending' : settled ? 'settled' : outOfTime() ? 'timer' : null;
     if (why) break;
@@ -196,10 +190,11 @@ async function begin(useCamera) {
   $('panel').hidden = $('controls').hidden = true;
   if (signal) await signal.close().catch((e) => console.error(e));
   if (why !== 'you') {
-    document.body.dataset.scene = 'closed';
-    stops().forEach((el) => el.classList.remove('lit'));
+    document.body.dataset.scene = why === 'ending' ? 'ending' : 'closed';
+    if (why === 'ending') walkTo(STREET.length);
     for (const [n, text] of CLOSING[why].entries()) { if (me.stopped) break; await speak(`${why}-${n}`, text, why === 'ending' ? calm : 1); await wait(1200); }
     $('line').textContent = '';
+    document.body.dataset.scene = 'closed';
     if (!me.stopped) await new Promise((r) => { me.wake = r; }); // stay dark until a key or click
   }
   night = null;

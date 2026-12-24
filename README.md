@@ -1,6 +1,6 @@
 # The Long Street
 
-**Can you stay awake for the ending?** A lamplighter walks down a street, turning down one lamp at a time. There is an ending, at the last lamp.
+**Can you stay awake for the ending?** Feng walks down a street every night, turning down one lamp at a time. There is an ending, at the last lamp.
 When your pulse settles, the story stops where it is and the screen goes dark. Tomorrow it carries on from there. It never tells you to relax.
 
 Built for the Presage SmartSpectra SDK Challenge: Round Two.
@@ -44,6 +44,10 @@ These numbers are choices for pacing a story. They are not a measure of sleep, s
 This is not a medical device, and it does not diagnose or treat anything.
 
 ## Credits
+
+**Existing work:** the characters, the street painting and the logo come from [Havenby](https://havenby.com.tw), an earlier project by the same maker.
+They were not made for this challenge. The app, the story text, the night lighting and the pulse logic are new.
+Everything in `art/` belongs to Havenby and is not covered by the MIT licence.
 
 [SmartSpectra Node SDK](https://presagetech.com/docs/smartspectra-sdk/nodejs) by Presage, under its own licence. Electron and esbuild.
 The window setup follows the pattern in the SDK's Electron documentation. Code in this repository is MIT.

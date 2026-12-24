@@ -2,17 +2,27 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; media-src 'self' blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; media-src 'self' blob:">
 <title>The Long Street</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body data-scene="door">
-<svg id="street" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+<div id="stage" aria-hidden="true">
+  <div id="world"><div id="lamps"></div></div>
+  <div id="residents">
+    <img data-who="nova" src="art/nova.webp" alt=""><img data-who="pomi" src="art/pomi.webp" alt=""><img data-who="seth" src="art/seth.webp" alt="">
+    <img data-who="kro" src="art/kro.webp" alt=""><img data-who="cherry" src="art/cherry.webp" alt=""><img data-who="luci" src="art/luci.webp" alt="">
+  </div>
+  <div id="feng"><img src="art/shen.webp" alt="">
+    <svg id="lantern" viewBox="0 0 80 130"><path d="M40 4v22" stroke="#4a3b2c" stroke-width="3"/><path d="M26 26h28l4 9H22z" fill="#5b4632"/><path d="M20 36c-9 20-9 44 0 64h40c9-20 9-44 0-64z" fill="#ffd98a" stroke="#6b4e2e" stroke-width="2"/><path d="M31 36c-5 20-5 44 0 64M49 36c5 20 5 44 0 64M40 36v64" fill="none" stroke="#c98f45" stroke-width="1.5"/><path d="M22 100h36l-4 9H26z" fill="#5b4632"/><path d="M40 109v16" stroke="#a5473a" stroke-width="3"/></svg>
+  </div>
+</div>
 <div id="dark" aria-hidden="true"></div>
 
 <main id="door">
+  <img class="logo" src="art/logo.webp" alt="Havenby">
   <h1>The Long Street</h1>
-  <p class="lead">Can you stay awake for the ending? There is one, at the last lamp. This story is trying to make sure you miss it.</p>
+  <p class="lead">Can you stay awake for the ending? There is one, at the last lamp on the street. Feng is trying to make sure you miss it.</p>
   <p id="bookmark" hidden></p>
   <section class="consent" aria-labelledby="consent-title">
     <h2 id="consent-title">Before the camera turns on</h2>
