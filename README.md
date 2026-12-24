@@ -15,6 +15,7 @@ You need Node.js 20 or newer, a webcam, and a Presage API key from <https://phys
 
 No key or camera? Choose **Begin without a camera** for a five-minute version, or run
 `npm start -- --simulate` to see the logic with a made-up signal, labelled as simulated on screen.
+`npm start -- --replay=night-<time>.log` plays a saved test log back through the app, also labelled.
 
 Tested on Windows 11. The first `npm install` is large because the SDK ships a runtime for every platform.
 
@@ -26,8 +27,8 @@ For a good reading: a small lamp facing you, your face towards the camera, the b
 
 - Readings that are not marked `stable`, or have confidence under 40, are ignored. So are values outside 35 to 180.
 - The median of the first 20 good readings is tonight's starting point.
-- You have settled when, over the last 30 seconds, the middle 80% of readings are within 10 bpm of each other, the median is no more than 3 bpm above the starting point, and the newer half is not climbing (at most 1.5 bpm above the older half). At least 90 seconds must have passed since the starting point was found.
-- Your head must also have been still: over the same 30 seconds, the nose moves no more than 7% of the distance between your eyes from one second to the next, in at least 70% of them.
+- You have settled when, over the last 30 seconds, the middle 80% of readings are within 10 bpm of each other, the median is no more than 3 bpm above the starting point, and the newer half is not climbing (at most 1.5 bpm above the older half). At least 60 seconds must have passed since the starting point was found.
+- Your head must also have been still: over the same 30 seconds, the nose moves no more than 12% of the distance between your eyes from one second to the next, in at least 70% of them.
 - The closer you are to that, and the longer the story has run, the quieter the voice, the longer the pauses and the dimmer the lamps.
 - If the camera loses you, the story carries on. Missing data never counts as settling. After 12 minutes it closes by itself.
 
