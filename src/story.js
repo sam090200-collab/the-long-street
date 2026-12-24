@@ -74,4 +74,12 @@ const CLOSING = {
 
 const again = (place) => `Last time, we stopped at ${place}.`;
 
-module.exports = { STREET, LINES, CLOSING, again };
+// Settling takes about two minutes. Too near the end there is not enough story left for that, so Luci loses her place.
+const FAR = 4, BACK_TO = 3;
+const LOST = "I have lost my place. Let us go back a little, to the door that Seth is mending.";
+function resume(line) {
+  const lost = LINES[line].stop >= FAR;
+  return { line: lost ? LINES.findIndex((l) => l.stop === BACK_TO) : line, lost };
+}
+
+module.exports = { STREET, LINES, CLOSING, LOST, again, resume };

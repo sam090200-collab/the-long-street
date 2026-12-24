@@ -3,7 +3,7 @@ const { SmartSpectraSDK, ValidationCode, SmartSpectraErrorCode, MetricType } = r
 const { decodeMetrics } = require('@smartspectra/node-sdk/messages');
 const { createSettle } = require('./settle');
 const readFace = require('./face');
-const { STREET, LINES, CLOSING, again } = require('./story');
+const { STREET, LINES, CLOSING, LOST, again, resume } = require('./story');
 
 const LIMIT_S = { camera: 12 * 60, none: 5 * 60 };
 const HINTS = {
@@ -39,13 +39,14 @@ function showDoor() {
   $('bookmark').hidden = $('forget').hidden = !place;
   if (place) {
     const when = new Date(place.at).toLocaleString('en', { weekday: 'long', hour: 'numeric', minute: '2-digit' });
+    const tonight = resume(place.line).lost ? 'Luci may have lost her place since.' : 'Tonight carries on from there.';
     $('bookmark').textContent = place.why === 'ending'
       ? `You heard the ending on ${when}. The lamplighter is back at the corner.`
       : place.why === 'settled'
-        ? `You missed the ending on ${when}. You got as far as ${LINES[place.line].place}, ${WHY.settled}. Tonight carries on from there.`
-        : `On ${when} the story stopped at ${LINES[place.line].place}, ${WHY[place.why] ?? ''}. Tonight carries on from there.`;
+        ? `You missed the ending on ${when}. You got as far as ${LINES[place.line].place}, ${WHY.settled}. ${tonight}`
+        : `On ${when} the story stopped at ${LINES[place.line].place}, ${WHY[place.why] ?? ''}. ${tonight}`;
   }
-  lightFrom(place ? LINES[place.line].stop : 0);
+  lightFrom(place ? LINES[resume(place.line).line].stop : 0);
 }
 
 // ---- the street ----
@@ -142,7 +143,8 @@ async function begin(useCamera) {
   const settle = createSettle();
   let latest = null, face = null, hint = config.simulated ? '' : 'Starting the camera.', signal = null;
   const place = loadPlace();
-  let i = place?.line ?? 0;
+  const from = resume(place?.line ?? 0);
+  let i = from.line;
 
   document.body.dataset.scene = useCamera && !config.simulated ? 'framing' : 'story';
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) luci.forEach((v) => v.play());
@@ -202,7 +204,8 @@ async function begin(useCamera) {
   const outOfTime = () => now() - startedAt > (useCamera && !me.lost ? LIMIT_S.camera : LIMIT_S.none);
   let why = null;
   me.leave = () => savePlace(i, 'you'); // closing the window keeps the place too
-  if (place && place.why !== 'ending') await speak(`again-${LINES[i].stop}`, again(LINES[i].place), 0);
+  if (from.lost) await speak('lost', LOST, 0);
+  else if (place && place.why !== 'ending') await speak(`again-${LINES[i].stop}`, again(LINES[i].place), 0);
   while (!me.stopped) {
     const line = LINES[i];
     if (line.first) lightFrom(line.stop);

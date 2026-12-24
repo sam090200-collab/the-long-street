@@ -46,3 +46,11 @@ test('a steady pulse is not enough while the head keeps moving, or cannot be see
 test('one turn of the head does not reset a still half minute', () => {
   assert.strictEqual(run(300, (t) => ({ value: 62 + wobble(t) }), (t) => ({ x: t < 100 ? 640 : 700, y: 370, eyes: 100 })), 109);
 });
+test('a resumed night always has at least three stops of story left', () => {
+  const { LINES, resume } = require('./story');
+  LINES.forEach((_, i) => {
+    const { line, lost } = resume(i);
+    assert.ok(LINES[line].stop <= 3 && line <= i);
+    assert.strictEqual(lost, line !== i);
+  });
+});
