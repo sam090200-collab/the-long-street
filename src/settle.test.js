@@ -36,7 +36,7 @@ test('low-confidence or unstable readings are never believed', () => {
 });
 test('losing the face does not count as settling, and it recovers', () => {
   const at = run(300, (t) => (t > 60 && t < 180 ? null : { value: 62 + wobble(t) }));
-  assert.ok(at >= 197, `settled at ${at}`);
+  assert.ok(at >= 195, `settled at ${at}`);
 });
 test('a steady pulse is not enough while the head keeps moving, or cannot be seen', () => {
   const calm = (t) => ({ value: 62 + wobble(t) });

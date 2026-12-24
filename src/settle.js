@@ -3,13 +3,14 @@
 'use strict';
 
 const RULES = {
-  minConfidence: 60,   // SDK confidence is 0-100; movement drops it far below this
+  minConfidence: 40,   // SDK confidence is 0-100, and 40 is where the SDK itself starts calling pulse stable
   baselineReadings: 20,
   windowS: 30,         // how much recent pulse is judged at once
-  minInWindow: 18,
-  maxGapS: 6,
-  steadySpread: 6,     // bpm between the 10th and 90th percentile
-  baselineMargin: 2,   // bpm above tonight's own starting point that still counts
+  minInWindow: 15,
+  maxGapS: 8,
+  steadySpread: 8,     // bpm between the 10th and 90th percentile; a real pulse at rest swung by 5 to 8
+  maxRise: 1.5,        // bpm between the older and newer half of the window: steady or falling, not climbing
+  baselineMargin: 3,   // bpm above tonight's own starting point that still counts
   minStoryS: 90,       // never close before this much story
   maxDrift: 0.07,      // head movement per second, in eye distances: sitting still measured 0.03, turning 0.1 to 0.8
   minFaceS: 20,        // seconds of the window in which the face was seen
@@ -58,16 +59,18 @@ function createSettle(rules = RULES) {
     const values = recent.map((r) => r.value);
     const spread = judged ? quantile(values, 0.9) - quantile(values, 0.1) : null;
     const median = judged ? quantile(values, 0.5) : null;
+    const half = (newer) => quantile(recent.filter((r) => (now - r.t < rules.windowS / 2) === newer).map((r) => r.value), 0.5);
+    const rise = judged ? half(true) - half(false) : null;
     // 1 exactly when the pulse conditions hold and the story has run long enough; an unreadable stretch keeps the last value but can never settle.
     if (judged) {
-      calm = 0.5 * clamp01((12 - spread) / (12 - rules.steadySpread))
-           + 0.5 * clamp01((baseline + 6 - median) / (6 - rules.baselineMargin));
+      calm = 0.5 * clamp01((14 - spread) / (14 - rules.steadySpread))
+           + 0.5 * clamp01((baseline + 8 - median) / (8 - rules.baselineMargin));
       calm *= clamp01((now - baselineAt) / rules.minStoryS);
     }
     const moved = drift(now);
     const still = moved !== null && moved <= rules.maxDrift;
-    const settled = judged && calm === 1 && still;
-    return { readable, judged, baseline, median, spread, calm, still, settled };
+    const settled = judged && calm === 1 && rise <= rules.maxRise && still;
+    return { readable, judged, baseline, median, spread, rise, calm, drift: moved, still, settled };
   }
 
   return { add, addFace, state };

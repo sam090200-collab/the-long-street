@@ -24,11 +24,11 @@ For a good reading: a small lamp facing you, your face towards the camera, the b
 
 [`src/settle.js`](src/settle.js) takes about one SmartSpectra pulse reading a second, and the face landmarks from every frame. Both signals must agree.
 
-- Readings that are not marked `stable`, or have confidence under 60, are ignored. So are values outside 35 to 180.
+- Readings that are not marked `stable`, or have confidence under 40, are ignored. So are values outside 35 to 180.
 - The median of the first 20 good readings is tonight's starting point.
-- You have settled when, over the last 30 seconds, the middle 80% of readings are within 6 bpm of each other and the median is no more than 2 bpm above the starting point. At least 90 seconds must have passed since the starting point was found.
+- You have settled when, over the last 30 seconds, the middle 80% of readings are within 8 bpm of each other, the median is no more than 3 bpm above the starting point, and the newer half is not climbing (at most 1.5 bpm above the older half). At least 90 seconds must have passed since the starting point was found.
 - Your head must also have been still: over the same 30 seconds, the nose moves no more than 7% of the distance between your eyes from one second to the next, in at least 70% of them.
-- The closer you are to that, and the longer the story has run, the slower and quieter the voice, the longer the pauses and the dimmer the lamps.
+- The closer you are to that, and the longer the story has run, the quieter the voice, the longer the pauses and the dimmer the lamps.
 - If the camera loses you, the story carries on. Missing data never counts as settling. After 12 minutes it closes by itself.
 
 Tried and left out: breathing rate, which was often unstable in our tests, and closed eyes, which blink detection did not show reliably.
@@ -44,6 +44,7 @@ These numbers are choices for pacing a story. They are not a measure of sleep, s
 - The camera turns on only after you press the button, and turns off when the story stops.
 - The app does not save or send video or readings. SDK telemetry is turned off (`enableTelemetry: false`). The SDK still uses the network to check the API key.
 - One bookmark is kept on your computer: the line you reached, the time, and why it stopped. **Erase my place** deletes it.
+- `npm start -- --log` is for testing: it saves the readings behind each decision to a `night-*.log` file in this folder, and says so on screen.
 - No microphone. No AI service runs while you use it: the voice and the moving pictures were made beforehand.
 
 This is not a medical device, and it does not diagnose or treat anything.

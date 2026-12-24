@@ -77,7 +77,6 @@ speechSynthesis.addEventListener('voiceschanged', pickVoice);
 
 const played = (id, calm) => new Promise((done, fail) => {
   clip = new Audio(`audio/${id}.mp3`);
-  clip.playbackRate = 1 - 0.1 * calm; // the pitch stays the same
   clip.volume = 1 - 0.4 * calm;
   clip.onended = clip.onpause = done;
   clip.onerror = fail;
@@ -149,13 +148,14 @@ async function begin(useCamera) {
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) luci.forEach((v) => v.play());
   $('controls').hidden = false;
   $('panel').hidden = $('toggle-panel').hidden = !useCamera;
-  $('simulated').hidden = !config.simulated;
+  $('simulated').textContent = [config.simulated && 'SIMULATED SIGNAL', config.logging && 'SAVING A TEST LOG'].filter(Boolean).join(' · ');
+  $('simulated').hidden = !$('simulated').textContent;
   $('preview').hidden = config.simulated;
   $('line').textContent = '';
   lightFrom(LINES[i].stop);
 
   if (useCamera) {
-    signal = openSignal(config, (r) => { latest = r; settle.add(r); }, settle.addFace, (h) => { hint = h; },
+    signal = openSignal(config, (r) => { latest = r; settle.add(r); if (config.logging) window.goodnight.log({ pulse: r }); }, settle.addFace, (h) => { hint = h; },
       (code, message, retryable) => { console.error('SmartSpectra', code, message, retryable); 
         // Marked retryable, but the SDK has already ended the session by then. A dark room makes webcams this slow.
         if (code === 'kSustainedLowFrameRate') me.lost = 'The camera is too slow to read you, which usually means the room is too dark. Try a small lamp facing you.';
@@ -188,6 +188,7 @@ async function begin(useCamera) {
     calm = s.calm;
     document.body.style.setProperty('--calm', calm.toFixed(3));
     if (!useCamera) return;
+    if (config.logging) window.goodnight.log({ t: now(), line: i, hint, lost: me.lost, ...s, settled });
     $('pulse').firstElementChild.textContent = s.readable && !me.lost ? Math.round(latest.value) : '--';
     $('meter').setAttribute('aria-valuenow', Math.round(calm * 100));
     $('why').textContent = me.lost ? `${me.lost} The story will close on a timer.`
@@ -200,6 +201,7 @@ async function begin(useCamera) {
 
   const outOfTime = () => now() - startedAt > (useCamera && !me.lost ? LIMIT_S.camera : LIMIT_S.none);
   let why = null;
+  me.leave = () => savePlace(i, 'you'); // closing the window keeps the place too
   if (place && place.why !== 'ending') await speak(`again-${LINES[i].stop}`, again(LINES[i].place), 0);
   while (!me.stopped) {
     const line = LINES[i];
@@ -212,6 +214,7 @@ async function begin(useCamera) {
     if (why) break;
     await wait(1100 + 2200 * calm);
   }
+  me.leave = null;
   why = me.stopped ? 'you' : why;
   savePlace(i, why);
   clearInterval(ticker);
@@ -250,6 +253,8 @@ $('toggle-panel').onclick = (e) => {
 };
 addEventListener('keydown', (e) => { if (e.key === 'Escape' || night?.wake) stop(); });
 addEventListener('click', () => { if (night?.wake) stop(); });
+
+addEventListener('pagehide', () => night?.leave?.());
 
 drawStreet();
 showDoor();
