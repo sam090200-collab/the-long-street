@@ -140,7 +140,7 @@ async function begin(useCamera) {
   }
   const me = night = { stopped: null, lost: null };
   const settle = createSettle();
-  let latest = null, hint = 'Starting the camera.', signal = null;
+  let latest = null, hint = config.simulated ? '' : 'Starting the camera.', signal = null;
   const place = loadPlace();
   let i = place?.line ?? 0;
 
