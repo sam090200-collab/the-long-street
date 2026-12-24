@@ -4,7 +4,7 @@ const assert = require('node:assert');
 const { createSettle } = require('./settle');
 
 // Feeds one reading a second; returns the second it first settled, or null.
-function run(seconds, reading, face = (t) => ({ x: 5 + 0.03 * (t % 2), y: 3 })) {
+function run(seconds, reading, face = (t) => ({ x: 640 + 3 * (t % 2), y: 370, eyes: 100 + (t % 3) })) {
   const s = createSettle();
   for (let t = 0; t < seconds; t++) {
     const r = reading(t);
@@ -40,9 +40,9 @@ test('losing the face does not count as settling, and it recovers', () => {
 });
 test('a steady pulse is not enough while the head keeps moving, or cannot be seen', () => {
   const calm = (t) => ({ value: 62 + wobble(t) });
-  assert.strictEqual(run(300, calm, (t) => ({ x: 5 + 0.2 * (t % 2), y: 3 })), null);
+  assert.strictEqual(run(300, calm, (t) => ({ x: 640 + 20 * (t % 2), y: 370, eyes: 100 })), null);
   assert.strictEqual(run(300, calm, () => null), null);
 });
 test('one turn of the head does not reset a still half minute', () => {
-  assert.strictEqual(run(300, (t) => ({ value: 62 + wobble(t) }), (t) => ({ x: t < 100 ? 5 : 5.6, y: 3 })), 109);
+  assert.strictEqual(run(300, (t) => ({ value: 62 + wobble(t) }), (t) => ({ x: t < 100 ? 640 : 700, y: 370, eyes: 100 })), 109);
 });

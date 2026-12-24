@@ -8,11 +8,11 @@ const RULES = {
   windowS: 30,         // how much recent pulse is judged at once
   minInWindow: 15,
   maxGapS: 8,
-  steadySpread: 8,     // bpm between the 10th and 90th percentile; a real pulse at rest swung by 5 to 8
+  steadySpread: 10,    // bpm between the 10th and 90th percentile; a real pulse at rest swung by 5 to 8, moving gave 14 to 18
   maxRise: 1.5,        // bpm between the older and newer half of the window: steady or falling, not climbing
   baselineMargin: 3,   // bpm above tonight's own starting point that still counts
   minStoryS: 90,       // never close before this much story
-  maxDrift: 0.07,      // head movement per second, in eye distances: sitting still measured 0.03, turning 0.1 to 0.8
+  maxDrift: 0.07,      // head movement per second, in eye distances: sitting still measured about 0.01, turning 0.65
   minFaceS: 20,        // seconds of the window in which the face was seen
 };
 
@@ -38,7 +38,7 @@ function createSettle(rules = RULES) {
     }
   }
 
-  // face: { t (seconds), x, y } from face.js
+  // face: { t (seconds), x, y, eyes } in pixels, from face.js
   const addFace = (f) => { faces.push(f); };
 
   // Typical head movement from one second to the next; null when the face was not seen for long enough.
@@ -47,7 +47,8 @@ function createSettle(rules = RULES) {
     const seconds = Object.values(Object.groupBy(faces, (f) => Math.floor(f.t)))
       .map((s) => ['x', 'y'].map((k) => quantile(s.map((f) => f[k]), 0.5)));
     if (seconds.length < rules.minFaceS) return null;
-    return quantile(seconds.slice(1).map(([x, y], i) => Math.hypot(x - seconds[i][0], y - seconds[i][1])), 0.7);
+    const eyes = quantile(faces.map((f) => f.eyes), 0.5);
+    return quantile(seconds.slice(1).map(([x, y], i) => Math.hypot(x - seconds[i][0], y - seconds[i][1]) / eyes), 0.7);
   }
 
   function state(now) {
@@ -63,7 +64,7 @@ function createSettle(rules = RULES) {
     const rise = judged ? half(true) - half(false) : null;
     // 1 exactly when the pulse conditions hold and the story has run long enough; an unreadable stretch keeps the last value but can never settle.
     if (judged) {
-      calm = 0.5 * clamp01((14 - spread) / (14 - rules.steadySpread))
+      calm = 0.5 * clamp01((16 - spread) / (16 - rules.steadySpread))
            + 0.5 * clamp01((baseline + 8 - median) / (8 - rules.baselineMargin));
       calm *= clamp01((now - baselineAt) / rules.minStoryS);
     }

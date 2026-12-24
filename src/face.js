@@ -1,12 +1,8 @@
 'use strict';
-// MediaPipe face mesh indices. Distances are in units of the listener's own eye distance, so sitting nearer changes nothing.
+// MediaPipe face mesh: 1 is the tip of the nose, 33 and 263 are the outer eye corners. Positions stay in pixels;
+// settle.js scales them by a steady eye distance, because the frame-by-frame one jitters.
 module.exports = function readFace(v) {
   if (v.length < 468) return null;
-  const d = (a, b) => Math.hypot(v[a].x - v[b].x, v[a].y - v[b].y);
-  const eyes = d(33, 263);
-  if (!eyes) return null;
-  return {
-    x: v[1].x / eyes, y: v[1].y / eyes, // nose
-    open: (d(159, 145) / d(33, 133) + d(386, 374) / d(362, 263)) / 2, // lid gap over eye width
-  };
+  const eyes = Math.hypot(v[33].x - v[263].x, v[33].y - v[263].y);
+  return eyes ? { x: v[1].x, y: v[1].y, eyes } : null;
 };

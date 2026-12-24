@@ -99,7 +99,7 @@ function openSignal(config, onReading, onFace, onHint, onError) {
     const t0 = now();
     const id = setInterval(() => {
       const t = now() - t0;
-      onFace({ t: now(), x: 5, y: 3 });
+      onFace({ t: now(), x: 640, y: 370, eyes: 100 });
       if (t > 5) onReading({ t: now(), value: Math.max(66, 78 - t / 8) + Math.sin(t / 4), confidence: 95, stable: true });
     }, 1000);
     return { start: async () => {}, close: async () => clearInterval(id) };
@@ -140,7 +140,7 @@ async function begin(useCamera) {
   }
   const me = night = { stopped: null, lost: null };
   const settle = createSettle();
-  let latest = null, hint = config.simulated ? '' : 'Starting the camera.', signal = null;
+  let latest = null, face = null, hint = config.simulated ? '' : 'Starting the camera.', signal = null;
   const place = loadPlace();
   let i = place?.line ?? 0;
 
@@ -155,7 +155,7 @@ async function begin(useCamera) {
   lightFrom(LINES[i].stop);
 
   if (useCamera) {
-    signal = openSignal(config, (r) => { latest = r; settle.add(r); if (config.logging) window.goodnight.log({ pulse: r }); }, settle.addFace, (h) => { hint = h; },
+    signal = openSignal(config, (r) => { latest = r; settle.add(r); if (config.logging) window.goodnight.log({ pulse: r }); }, (f) => { settle.addFace(f); face = f; }, (h) => { hint = h; },
       (code, message, retryable) => { console.error('SmartSpectra', code, message, retryable); 
         // Marked retryable, but the SDK has already ended the session by then. A dark room makes webcams this slow.
         if (code === 'kSustainedLowFrameRate') me.lost = 'The camera is too slow to read you, which usually means the room is too dark. Try a small lamp facing you.';
@@ -188,7 +188,7 @@ async function begin(useCamera) {
     calm = s.calm;
     document.body.style.setProperty('--calm', calm.toFixed(3));
     if (!useCamera) return;
-    if (config.logging) window.goodnight.log({ t: now(), line: i, hint, lost: me.lost, ...s, settled });
+    if (config.logging) window.goodnight.log({ t: now(), line: i, hint, lost: me.lost, ...s, settled, face });
     $('pulse').firstElementChild.textContent = s.readable && !me.lost ? Math.round(latest.value) : '--';
     $('meter').setAttribute('aria-valuenow', Math.round(calm * 100));
     $('why').textContent = me.lost ? `${me.lost} The story will close on a timer.`
@@ -196,7 +196,7 @@ async function begin(useCamera) {
         : s.baseline === null ? 'Finding tonight\'s starting point.'
         : !s.judged ? 'Waiting for half a minute of clear readings.'
         : settled ? 'Settled. The story will stop at this lamp.'
-        : `Started near ${Math.round(s.baseline)}. Last half minute: ${Math.round(s.median)}, varying by ${Math.round(s.spread)}. ${s.still ? 'Head still.' : 'Head still moving.'}`));
+        : `Started near ${Math.round(s.baseline)}. Last half minute: ${Math.round(s.median)}, varying by ${Math.round(s.spread)}. ${s.still ? 'Head still.' : s.drift === null ? 'Still looking for your head.' : 'Your head is moving.'}`));
   }, 500);
 
   const outOfTime = () => now() - startedAt > (useCamera && !me.lost ? LIMIT_S.camera : LIMIT_S.none);
