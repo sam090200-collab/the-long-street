@@ -1,0 +1,5 @@
+node_modules/
+presage-key.txt
+*.log
+recordings/
+dist/

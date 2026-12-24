@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; media-src 'self' blob:">
+<title>The Long Street</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-scene="door">
+<svg id="street" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+<div id="dark" aria-hidden="true"></div>
+
+<main id="door">
+  <h1>The Long Street</h1>
+  <p class="lead">A bedtime story you never hear the end of. It stops where your pulse settles, and carries on from that lamp tomorrow.</p>
+  <p id="bookmark" hidden></p>
+  <section class="consent" aria-labelledby="consent-title">
+    <h2 id="consent-title">Before the camera turns on</h2>
+    <ul>
+      <li>Your camera estimates your pulse while the story plays. It turns off the moment the story stops.</li>
+      <li>The Presage SDK reads the video on this computer. This app never saves video or pulse readings. SDK telemetry is off; the SDK still goes online to check the app's key.</li>
+      <li>One thing is kept: which lamp you stopped at, when, and why. You can erase it here.</li>
+      <li>This is a story, not a medical or sleep device.</li>
+    </ul>
+  </section>
+  <div class="buttons">
+    <button id="begin" class="primary">Turn on camera and begin</button>
+    <button id="no-camera">Begin without a camera</button>
+    <button id="forget" class="quiet" hidden>Erase my place</button>
+  </div>
+  <p class="small">Without a camera the story closes after five minutes. Press Esc at any time to stop.</p>
+  <p id="problem" role="alert"></p>
+</main>
+
+<p id="line" aria-live="polite"></p>
+
+<aside id="panel" hidden aria-label="Live signal">
+  <video id="preview" muted playsinline></video>
+  <div>
+    <p id="simulated" hidden>SIMULATED SIGNAL</p>
+    <p id="pulse"><b>--</b> <span>bpm</span></p>
+    <p id="why"></p>
+    <div id="meter" role="meter" aria-label="How settled" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+  </div>
+</aside>
+<nav id="controls" hidden>
+  <button id="toggle-panel" aria-pressed="true">Hide signal</button>
+  <button id="stop">Stop</button>
+</nav>
+<script src="dist/renderer.js"></script>
+</body>
+</html>

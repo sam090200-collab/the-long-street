@@ -1,0 +1,38 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert');
+const { createSettle } = require('./settle');
+
+// Feeds one reading a second; returns the second it first settled, or null.
+function run(seconds, reading) {
+  const s = createSettle();
+  for (let t = 0; t < seconds; t++) {
+    const r = reading(t);
+    if (r) s.add({ t, confidence: 95, stable: true, ...r });
+    if (s.state(t).settled) return t;
+  }
+  return null;
+}
+const wobble = (t) => Math.sin(t / 4);
+
+test('a pulse that comes down and holds steady closes the story', () => {
+  const at = run(300, (t) => ({ value: Math.max(66, 78 - t / 10) + wobble(t) }));
+  assert.ok(at >= 109 && at < 200, `settled at ${at}`);
+});
+test('someone already calm still gets the minimum story', () => {
+  assert.strictEqual(run(300, (t) => ({ value: 62 + wobble(t) })), 109);
+});
+test('a rising pulse never closes it', () => {
+  assert.strictEqual(run(300, (t) => ({ value: 65 + t / 10 })), null);
+});
+test('a jumpy pulse never closes it', () => {
+  assert.strictEqual(run(300, (t) => ({ value: 70 + (t % 10 < 5 ? -8 : 8) })), null);
+});
+test('low-confidence or unstable readings are never believed', () => {
+  assert.strictEqual(run(300, () => ({ value: 62, confidence: 20 })), null);
+  assert.strictEqual(run(300, () => ({ value: 62, stable: false })), null);
+});
+test('losing the face does not count as settling, and it recovers', () => {
+  const at = run(300, (t) => (t > 60 && t < 180 ? null : { value: 62 + wobble(t) }));
+  assert.ok(at >= 197, `settled at ${at}`);
+});

@@ -1,0 +1,20 @@
+{
+  "name": "presage-goodnight",
+  "version": "1.0.0",
+  "description": "A bedtime story that never reaches its ending: it stops where your pulse settles.",
+  "main": "src/main.js",
+  "scripts": {
+    "test": "node --test src/settle.test.js",
+    "build": "esbuild src/renderer.js --bundle --outfile=dist/renderer.js --platform=browser --format=iife --log-level=warning",
+    "start": "npm run build && electron ."
+  },
+  "license": "MIT",
+  "type": "commonjs",
+  "dependencies": {
+    "@smartspectra/node-sdk": "^3.5.0"
+  },
+  "devDependencies": {
+    "electron": "^43.8.1",
+    "esbuild": "^0.25.12"
+  }
+}

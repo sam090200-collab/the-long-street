@@ -1,0 +1,33 @@
+'use strict';
+const path = require('node:path');
+const fs = require('node:fs');
+const { app, BrowserWindow, ipcMain, session } = require('electron');
+const { bindSmartSpectraIpc } = require('@smartspectra/node-sdk/main');
+
+const root = path.join(__dirname, '..');
+const simulated = process.argv.includes('--simulate');
+
+function readKey() {
+  if (process.env.PRESAGE_API_KEY) return process.env.PRESAGE_API_KEY.trim();
+  try { return fs.readFileSync(path.join(root, 'presage-key.txt'), 'utf8').trim(); } catch { return ''; }
+}
+
+app.whenReady().then(() => {
+  // Camera only, for our own page only. Never the microphone.
+  session.defaultSession.setPermissionRequestHandler((wc, permission, callback, details) => {
+    const types = details.mediaTypes ?? [];
+    callback(permission === 'media' && types.length === 1 && types[0] === 'video' && details.requestingUrl.startsWith('file://'));
+  });
+  session.defaultSession.registerPreloadScript({ type: 'frame', filePath: path.join(__dirname, 'preload.js') });
+  ipcMain.handle('goodnight:config', () => ({ apiKey: simulated ? '' : readKey(), simulated }));
+
+  const win = new BrowserWindow({
+    width: 1280, height: 720, backgroundColor: '#0b1020', autoHideMenuBar: true, title: 'The Long Street',
+    webPreferences: { preload: require.resolve('@smartspectra/node-sdk/preload'), contextIsolation: true, sandbox: true, backgroundThrottling: false },
+  });
+  bindSmartSpectraIpc(win);
+  win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  win.webContents.on('will-navigate', (e) => e.preventDefault());
+  win.loadFile(path.join(root, 'index.html'));
+});
+app.on('window-all-closed', () => app.quit());
