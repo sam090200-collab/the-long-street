@@ -9,16 +9,18 @@ body { margin: 0; height: 100vh; overflow: hidden; background: var(--night); col
 .lamp.lit { opacity: calc(1 - var(--calm) * .5); }
 #residents img { position: absolute; right: 250px; bottom: 34px; height: 400px; opacity: 0; filter: brightness(.62) sepia(.25) saturate(.9); transition: opacity 3s; }
 #residents img.here { opacity: 1; }
-#feng { position: absolute; left: 300px; bottom: 22px; width: 296px; height: 440px; transition: left 6s ease-in-out; }
-#feng::before { content: ''; position: absolute; left: -262px; top: -156px; width: 620px; height: 620px; background: radial-gradient(circle, rgb(255 196 104 / .42), transparent 66%); mix-blend-mode: screen; opacity: calc(1 - var(--calm) * .45); transition: opacity 3s; }
-#feng img { position: absolute; height: 440px; filter: brightness(.72) sepia(.2); }
-#lantern { position: absolute; left: 18px; top: 92px; width: 60px; transform-origin: 50% 0; animation: sway 5s ease-in-out infinite alternate; }
+#luci { position: absolute; left: 330px; bottom: 16px; width: 231px; height: 480px; transition: opacity 5s; }
+#luci::before { content: ''; position: absolute; left: -266px; top: 10px; width: 620px; height: 620px; background: radial-gradient(circle, rgb(255 196 104 / .42), transparent 66%); mix-blend-mode: screen; opacity: calc(1 - var(--calm) * .45); transition: opacity 3s; }
+#luci img { position: absolute; height: 480px; filter: brightness(.76) sepia(.2); }
+/* The storyteller gets sleepy before you do. */
+#luci .asleep { opacity: clamp(0, (var(--calm) - .55) * 4, 1); transition: opacity 4s; }
+#lantern { position: absolute; left: 14px; top: 261px; width: 58px; transform-origin: 50% 0; animation: sway 5s ease-in-out infinite alternate; }
 @keyframes sway { from { rotate: -3deg; } to { rotate: 3deg; } }
-body[data-scene=door] #feng, body[data-scene=door] #residents { opacity: 0; }
+body[data-scene=door] #luci, body[data-scene=door] #residents { opacity: 0; }
 /* The ending: everyone is on the steps, under the one lamp that stays on. */
 body[data-scene=ending] #dark { opacity: 0; }
 body[data-scene=ending] #world { translate: 0 -500px !important; }
-body[data-scene=ending] #feng { left: 830px; }
+body[data-scene=ending] #luci { opacity: 0; } /* she is sitting on the steps with everyone */
 body[data-scene=ending] .lamp:last-child { opacity: 1; mask: radial-gradient(circle 900px at 420px 850px, #000 0, rgb(0 0 0 / .8) 50%, transparent 100%); }
 #dark { position: fixed; inset: 0; background: #000; opacity: calc(var(--calm) * .3); pointer-events: none; transition: opacity 3s; }
 body[data-scene=closed] #dark { opacity: 1; transition: opacity 8s; }

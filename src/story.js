@@ -1,59 +1,66 @@
-// Feng walks the Havenby street each night, turning down one lamp per stop, on his way home.
-// The story is trying to make you miss its ending, so it never hurries, never asks you to relax,
-// and every line is a safe place to stop.
+// Luci walks the Havenby street each night turning down the lamps, and tells you about the war between heaven
+// and hell. In Havenby she fought to keep light and dark in balance, and calls herself both; the episodes are new.
+// The story is trying to make you miss its ending, so nothing here is sudden, nobody is hurt, she never asks you
+// to relax, and every line is a safe place to stop.
 'use strict';
 
 // lamp: where the lamp hangs in art/street-*.webp (1904 x 1328). who: the resident who is up at that stop.
 const STREET = [
-  { place: 'the far end of the street', who: null, lamp: [1240, 440], lines: [
-    'Every night, when the street has finished with the day, Feng takes his lantern and goes out.',
-    'He does not say much. He says that as long as a lamp is still lit, he is still here.',
-    'He starts at the far end, where the wires cross, and the first lamp hangs a little crooked.',
-    'Nobody has ever fixed it. By now, it would look strange if it were straight.',
-    'He reaches up, and turns it down.' ] },
-  { place: 'Nova\'s wall', who: 'nova', lamp: [1345, 545], lines: [
-    'Next is a low wall, and behind the wall is Nova, who is not hiding.',
-    'She has put out a saucer for the cats. She does not like crowds, but a cat is not a crowd.',
-    'One cat came. Then it sat down, not too near, the way she likes it.',
-    'Feng nods. Nova nods. That is a whole conversation, and a good one.',
-    'He turns the lamp down, and the saucer turns into a small moon.' ] },
-  { place: 'Pomi\'s flowerpots', who: 'pomi', lamp: [1480, 640], lines: [
-    'Here are the flowerpots. There are more of them than yesterday. There always are.',
-    'Pomi is saying good night to each one, by name, and none of the names are short.',
-    'The apple on her head lets out a sigh. It is a comfortable sort of sigh.',
-    'The leaves have stopped growing for today. They have done enough.',
-    'Down goes the lamp, and the flowerpots lean together in the dark.' ] },
-  { place: 'the door that Seth is mending', who: 'seth', lamp: [1608, 685], lines: [
-    'Seth is mending a door. Nobody asked him to. He says it is a terrible nuisance.',
-    'The hinge used to squeak. Now it makes no sound at all, so he opens it again, to be sure.',
-    'Open. Closed. Open. Closed.',
-    'He puts the screwdriver back in his long coat, where it lives.',
-    'Feng turns down the lamp. Behind him, a door closes, and nobody hears it.' ] },
-  { place: 'Kro\'s window', who: 'kro', lamp: [1715, 330], lines: [
-    'High up in this window sits Kro, who is a demon, and who is knitting a hat.',
-    'It is a large hat. It was going to be a small one, but he was enjoying himself.',
-    'Over, and under, and through. Over, and under, and through.',
-    'He says he will stay up, so that nobody else has to. He says it every night.',
-    'Feng turns the lamp down, but not all the way, because of the knitting.' ] },
-  { place: 'Cherry\'s step', who: 'cherry', lamp: [900, 610], lines: [
-    'Cherry is sitting out on her step. All day, people have been telling her things.',
-    'She has kept every one of them, carefully, like buttons in a tin.',
-    'Now she puts the lid on the tin. It will all still be there in the morning.',
-    'Feng does not tell her anything. He just stands there for a while, and so does the evening.',
-    'Then he turns the lamp down.' ] },
-  { place: 'the balcony where Luci is resting', who: 'luci', lamp: [680, 450], lines: [
-    'There are two lamps on this balcony, and under them is Luci, who has wings, and also horns.',
-    'By day she says she is an angel. By night she says she is a demon. Around now, she is mostly tired.',
-    'Her ribbon is crooked. She knows. It is staying that way.',
-    'She folds one wing, and then the other one, like somebody closing a big soft book.',
-    'Feng turns down one lamp for the angel, and one lamp for the demon.' ] },
+  { place: "the far end of the street", who: null, lamp: [1240, 440], lines: [
+    "I used to fight in the war between heaven and hell. I will tell you who won. It is at the end.",
+    "By day I was on the angels' side. By night I was on the demons' side. The hours were terrible.",
+    "It went on for about as long as there have been people. So there is no need to hurry.",
+    "These days I look after the lamps. Every night, I take my lantern, and I turn them down, one by one.",
+    "This is the first. It has always hung a little crooked. Down it goes." ] },
+  { place: "Nova's wall", who: "nova", lamp: [1345, 545], lines: [
+    "The first great battle was in a fog. Both armies lined up, very early, and nobody could see anybody.",
+    "So we waited for it to lift. Ten thousand angels. Ten thousand demons. All of us being extremely quiet.",
+    "After a while, someone on the other side sneezed, and someone on our side said, bless you.",
+    "By the time the fog had gone, so had most of the armies.",
+    "That is Nova, by the wall, with a saucer for the cats. She would have liked that battle. Nobody had to talk.",
+    "I turn this lamp down, so the cats can have the dark." ] },
+  { place: "Pomi's flowerpots", who: "pomi", lamp: [1480, 640], lines: [
+    "Once, we were supposed to fight in a field, but somebody had planted it.",
+    "Beans, I think. Small ones, just coming up, in very straight rows.",
+    "The general of the demons looked at the beans. The general of the angels looked at the beans.",
+    "We all agreed to come back after the harvest. And it was a good year, so then there was another harvest.",
+    "Pomi likes that one. She is saying good night to her flowerpots, by name, and none of the names are short.",
+    "Down goes the lamp, and the leaves stop for the night." ] },
+  { place: "the door that Seth is mending", who: "seth", lamp: [1608, 685], lines: [
+    "There was a siege, too. A siege is mostly waiting, with a wall in the middle.",
+    "We were outside for the first year. Then it rained, and they let us in, and after that it was hard to say whose siege it was.",
+    "The gate squeaked. Every night, somebody from one side or the other got up and oiled it.",
+    "Seth is mending a door over there. Nobody asked him to. He says it is a terrible nuisance.",
+    "Open. Closed. Open. Closed. There. Not a sound.",
+    "And down goes the lamp." ] },
+  { place: "Kro's window", who: "kro", lamp: [1715, 330], lines: [
+    "On the longest night of the war, I had to guard one end of a bridge, and a demon had to guard the other.",
+    "It was cold. He had a blanket. It was quite a wide blanket.",
+    "So we guarded the middle.",
+    "In the morning, we each reported that the bridge had been held. And it had.",
+    "That is Kro, up at the window, knitting a hat. Over, and under, and through. Over, and under, and through.",
+    "I turn his lamp down low. He says he can knit in the dark." ] },
+  { place: "Cherry's step", who: "cherry", lamp: [900, 610], lines: [
+    "Near the end, somebody decided that we should write down what we were fighting about.",
+    "It took a long time. Every so often, someone would read out a page, and the other side would say, oh, we think that too.",
+    "They put all the pages in a box, and tied it up with string, and it was a very good knot.",
+    "Cherry is out on her step. People tell her things all day, and she keeps them just as carefully.",
+    "She is putting the lid on now. It will all still be there in the morning.",
+    "So will this lamp. Down it goes." ] },
+  { place: "the balcony where Feng keeps watch", who: "shen", lamp: [680, 450], lines: [
+    "And then there was the last morning, which looked like all the other mornings.",
+    "I had my armour on. One side was white, and one side was black, and both sides were heavy.",
+    "So I took it off, and put it down on the grass. I remember how light my arms were.",
+    "All along the hill, I could hear other people putting theirs down, too.",
+    "Feng is keeping watch on the balcony. He says he is not tired. He has sat down, though.",
+    "There are two lamps here. One for the angel. One for the demon. Down, and down." ] },
 ];
 
 // The ending is real. You hear it only if you are still up at the last lamp.
 const ENDING = [
-  'And now there is one lamp left, beside an old front door, with everyone\'s shoes outside it.',
-  'Feng does not turn this one down. This one stays on all night, in case somebody comes home late.',
-  'That was the ending. You stayed up for it. Good night.',
+  "This is our own front door, and this is the lamp I leave on. So. You wanted to know who won.",
+  "Nobody won. Both sides were me, and I wanted to go home.",
+  "That was the ending. You stayed up for it. Good night.",
 ];
 
 const LINES = STREET.flatMap(({ place, lines }, stop) =>
@@ -61,8 +68,8 @@ const LINES = STREET.flatMap(({ place, lines }, stop) =>
 
 const CLOSING = {
   ending: ENDING,
-  settled: ['That is far enough.', 'You will not hear the ending tonight. Good night.'],
-  timer: ['It is late, and Feng is going home.', 'The ending will keep. Good night.'],
+  settled: ["That is far enough.", "You will not find out who won tonight. Good night."],
+  timer: ["It is late, and I am going home.", "The war will keep. Good night."],
 };
 
 const again = (place) => `Last time, we stopped at ${place}.`;

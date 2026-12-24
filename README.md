@@ -1,6 +1,6 @@
 # The Long Street
 
-**Can you stay awake for the ending?** Feng walks down a street every night, turning down one lamp at a time. There is an ending, at the last lamp.
+**Can you stay awake for the ending?** Luci, half angel and half demon, walks down a street turning off the lamps, and tells you about the war between heaven and hell. She will say who won at the last lamp.
 When your pulse settles, the story stops where it is and the screen goes dark. Tomorrow it carries on from there. It never tells you to relax.
 
 Built for the Presage SmartSpectra SDK Challenge: Round Two.

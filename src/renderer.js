@@ -51,7 +51,7 @@ const LAMPS = [...STREET.map((s) => s.lamp), HOME];
 function drawStreet() {
   $('lamps').innerHTML = LAMPS.map(([x, y]) => `<div class="lamp lit" style="--x:${x}px;--y:${y}px"></div>`).join('');
 }
-// Moves the painting so this stop's lamp hangs above and to the right of Feng.
+// Moves the painting so this stop's lamp hangs above and to the right of Luci.
 function walkTo(stop, who = STREET[stop]?.who) {
   const [x, y] = LAMPS[stop];
   const at = (v, size, view, want) => Math.min(0, Math.max(view - size, want - v)); // never past the painting's edge
