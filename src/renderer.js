@@ -31,6 +31,7 @@ const savePlace = (line, why) => localStorage.setItem('place', JSON.stringify({ 
 const WHY = { settled: 'where your pulse settled', timer: 'because it was getting late', you: 'because you stopped it' };
 function showDoor() {
   document.body.dataset.scene = 'door';
+  luci.forEach((v) => v.pause());
   document.body.style.setProperty('--calm', 0);
   $('panel').hidden = $('controls').hidden = true;
   const place = loadPlace();
@@ -47,6 +48,7 @@ function showDoor() {
 }
 
 // ---- the street ----
+const luci = document.querySelectorAll('#luci video');
 const HOME = [235, 440]; // the lamp by Havenby's own door, never turned down
 const LAMPS = [...STREET.map((s) => s.lamp), HOME];
 function drawStreet() {
@@ -143,6 +145,7 @@ async function begin(useCamera) {
   let i = place?.line ?? 0;
 
   document.body.dataset.scene = 'story';
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) luci.forEach((v) => v.play());
   $('controls').hidden = false;
   $('panel').hidden = $('toggle-panel').hidden = !useCamera;
   $('simulated').hidden = !config.simulated;

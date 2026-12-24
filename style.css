@@ -11,9 +11,11 @@ body { margin: 0; height: 100vh; overflow: hidden; background: var(--night); col
 #residents img.here { opacity: 1; }
 #luci { position: absolute; left: 330px; bottom: 16px; width: 231px; height: 480px; transition: opacity 5s; }
 #luci::before { content: ''; position: absolute; left: -266px; top: 10px; width: 620px; height: 620px; background: radial-gradient(circle, rgb(255 196 104 / .42), transparent 66%); mix-blend-mode: screen; opacity: calc(1 - var(--calm) * .45); transition: opacity 3s; }
-#luci img { position: absolute; height: 480px; filter: brightness(.76) sepia(.2); }
+/* The clips have a margin around her: 576 x 1024 with Luci at 56, 40. */
+#luci video { position: absolute; left: -28px; top: -20px; height: 512px; filter: brightness(.76) sepia(.2); }
 /* The storyteller gets sleepy before you do. */
 #luci .asleep { opacity: clamp(0, (var(--calm) - .55) * 4, 1); transition: opacity 4s; }
+#luci video:first-child { opacity: calc(1 - clamp(0, (var(--calm) - .75) * 4, 1)); transition: opacity 4s; }
 #lantern { position: absolute; left: 14px; top: 261px; width: 58px; transform-origin: 50% 0; animation: sway 5s ease-in-out infinite alternate; }
 @keyframes sway { from { rotate: -3deg; } to { rotate: 3deg; } }
 body[data-scene=door] #luci, body[data-scene=door] #residents { opacity: 0; }
