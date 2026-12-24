@@ -1,4 +1,4 @@
-// Decides, from live pulse readings, when the listener has settled.
+// Decides when the listener has settled. Two live signals must agree: a steady pulse and a still head.
 // This is a pacing rule for a story. It says nothing about health or sleep.
 'use strict';
 
@@ -11,6 +11,8 @@ const RULES = {
   steadySpread: 6,     // bpm between the 10th and 90th percentile
   baselineMargin: 2,   // bpm above tonight's own starting point that still counts
   minStoryS: 90,       // never close before this much story
+  maxDrift: 0.07,      // head movement per second, in eye distances: sitting still measured 0.03, turning 0.1 to 0.8
+  minFaceS: 20,        // seconds of the window in which the face was seen
 };
 
 const quantile = (values, q) => {
@@ -21,7 +23,7 @@ const clamp01 = (x) => Math.min(1, Math.max(0, x));
 
 function createSettle(rules = RULES) {
   const first = [];
-  let recent = [];
+  let recent = [], faces = [];
   let baseline = null, baselineAt = null, calm = 0;
 
   // reading: { t (seconds), value, confidence, stable }
@@ -35,6 +37,18 @@ function createSettle(rules = RULES) {
     }
   }
 
+  // face: { t (seconds), x, y } from face.js
+  const addFace = (f) => { faces.push(f); };
+
+  // Typical head movement from one second to the next; null when the face was not seen for long enough.
+  function drift(now) {
+    faces = faces.filter((f) => now - f.t <= rules.windowS);
+    const seconds = Object.values(Object.groupBy(faces, (f) => Math.floor(f.t)))
+      .map((s) => ['x', 'y'].map((k) => quantile(s.map((f) => f[k]), 0.5)));
+    if (seconds.length < rules.minFaceS) return null;
+    return quantile(seconds.slice(1).map(([x, y], i) => Math.hypot(x - seconds[i][0], y - seconds[i][1])), 0.7);
+  }
+
   function state(now) {
     recent = recent.filter((r) => now - r.t <= rules.windowS);
     const times = [...recent.map((r) => r.t), now];
@@ -44,16 +58,19 @@ function createSettle(rules = RULES) {
     const values = recent.map((r) => r.value);
     const spread = judged ? quantile(values, 0.9) - quantile(values, 0.1) : null;
     const median = judged ? quantile(values, 0.5) : null;
-    // 1 exactly when both conditions hold; an unreadable stretch keeps the last value but can never settle.
+    // 1 exactly when the pulse conditions hold and the story has run long enough; an unreadable stretch keeps the last value but can never settle.
     if (judged) {
       calm = 0.5 * clamp01((12 - spread) / (12 - rules.steadySpread))
            + 0.5 * clamp01((baseline + 6 - median) / (6 - rules.baselineMargin));
+      calm *= clamp01((now - baselineAt) / rules.minStoryS);
     }
-    const settled = judged && calm === 1 && now - baselineAt >= rules.minStoryS;
-    return { readable, judged, baseline, median, spread, calm, settled };
+    const moved = drift(now);
+    const still = moved !== null && moved <= rules.maxDrift;
+    const settled = judged && calm === 1 && still;
+    return { readable, judged, baseline, median, spread, calm, still, settled };
   }
 
-  return { add, state };
+  return { add, addFace, state };
 }
 
 module.exports = { createSettle, RULES };

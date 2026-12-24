@@ -1,7 +1,7 @@
 {
   "name": "presage-goodnight",
   "version": "1.0.0",
-  "description": "Can you stay awake for the ending? A bedtime story that stops where your pulse settles.",
+  "description": "Can you stay awake for the ending? A bedtime story that stops where you settle.",
   "main": "src/main.js",
   "scripts": {
     "test": "node --test src/settle.test.js",

@@ -2,6 +2,7 @@
 const { SmartSpectraSDK, ValidationCode, SmartSpectraErrorCode, MetricType } = require('@smartspectra/node-sdk/renderer');
 const { decodeMetrics } = require('@smartspectra/node-sdk/messages');
 const { createSettle } = require('./settle');
+const readFace = require('./face');
 const { STREET, LINES, CLOSING, again } = require('./story');
 
 const LIMIT_S = { camera: 12 * 60, none: 5 * 60 };
@@ -91,21 +92,25 @@ function speak(id, text, calm) {
 }
 
 // ---- signal ----
-function openSignal(config, onReading, onHint, onError) {
+function openSignal(config, onReading, onFace, onHint, onError) {
   if (config.simulated) {
     const t0 = now();
     const id = setInterval(() => {
       const t = now() - t0;
+      onFace({ t: now(), x: 5, y: 3 });
       if (t > 5) onReading({ t: now(), value: Math.max(66, 78 - t / 8) + Math.sin(t / 4), confidence: 95, stable: true });
     }, 1000);
     return { start: async () => {}, close: async () => clearInterval(id) };
   }
-  const sdk = new SmartSpectraSDK({ apiKey: config.apiKey, requestedMetrics: [MetricType.PULSE_RATE], enableTelemetry: false });
+  const sdk = new SmartSpectraSDK({ apiKey: config.apiKey, requestedMetrics: [MetricType.PULSE_RATE, MetricType.FACE_LANDMARKS], enableTelemetry: false });
   let lastStamp;
   sdk.on('streamAvailable', (stream) => { $('preview').srcObject = stream; });
   sdk.on('validationStatus', (code) => onHint(HINTS[nameOf(ValidationCode, code)] ?? ''));
   sdk.on('metrics', (buf) => {
-    const p = decodeMetrics(buf).cardio?.pulseRate?.at(-1);
+    const m = decodeMetrics(buf);
+    const f = m.face?.landmarks?.at(-1), face = f?.stable && readFace(f.value);
+    if (face) onFace({ t: now(), ...face });
+    const p = m.cardio?.pulseRate?.at(-1);
     if (!p || String(p.timestamp) === lastStamp) return; // packets can repeat the newest reading
     lastStamp = String(p.timestamp);
     onReading({ t: now(), value: p.value, confidence: p.confidence, stable: p.stable });
@@ -146,7 +151,7 @@ async function begin(useCamera) {
   lightFrom(LINES[i].stop);
 
   if (useCamera) {
-    signal = openSignal(config, (r) => { latest = r; settle.add(r); }, (h) => { hint = h; },
+    signal = openSignal(config, (r) => { latest = r; settle.add(r); }, settle.addFace, (h) => { hint = h; },
       (code, message, retryable) => { console.error('SmartSpectra', code, message, retryable); if (!retryable) me.lost = `The camera reading stopped (${code}). The story will close on a timer instead.`; });
     signal.start().catch((e) => { console.error(e); me.lost = 'The camera could not start. The story will close on a timer instead.'; });
   }
@@ -167,7 +172,7 @@ async function begin(useCamera) {
         : s.baseline === null ? 'Finding tonight\'s starting point.'
         : !s.judged ? 'Waiting for half a minute of clear readings.'
         : settled ? 'Settled. The story will stop at this lamp.'
-        : `Started near ${Math.round(s.baseline)}. Last half minute: ${Math.round(s.median)}, varying by ${Math.round(s.spread)}.`));
+        : `Started near ${Math.round(s.baseline)}. Last half minute: ${Math.round(s.median)}, varying by ${Math.round(s.spread)}. ${s.still ? 'Head still.' : 'Head still moving.'}`));
   }, 500);
 
   const outOfTime = () => now() - startedAt > (useCamera && !me.lost ? LIMIT_S.camera : LIMIT_S.none);

@@ -1,7 +1,7 @@
 # The Long Street
 
 **Can you stay awake for the ending?** Luci, half angel and half demon, walks down a street turning off the lamps, and tells you about the war between heaven and hell. She will say who won at the last lamp.
-When your pulse settles, the story stops where it is and the screen goes dark. Tomorrow it carries on from there. It never tells you to relax.
+When your pulse is steady and your head is still, the story stops where it is and the screen goes dark. Tomorrow it carries on from there. It never tells you to relax.
 
 Built for the Presage SmartSpectra SDK Challenge: Round Two.
 
@@ -14,21 +14,24 @@ You need Node.js 20 or newer, a webcam, and a Presage API key from <https://phys
 3. `npm start`
 
 No key or camera? Choose **Begin without a camera** for a five-minute version, or run
-`npm start -- --simulate` to see the pulse logic with a made-up signal, labelled as simulated on screen.
+`npm start -- --simulate` to see the logic with a made-up signal, labelled as simulated on screen.
 
 Tested on Windows 11. The first `npm install` is large because the SDK ships a runtime for every platform.
 
 For a good reading: a small lamp facing you, your face towards the camera, and the laptop on something that doesn't move.
 
-## How the pulse decides
+## How your signals decide
 
-[`src/settle.js`](src/settle.js) takes about one SmartSpectra pulse reading a second.
+[`src/settle.js`](src/settle.js) takes about one SmartSpectra pulse reading a second, and the face landmarks from every frame. Both signals must agree.
 
 - Readings that are not marked `stable`, or have confidence under 60, are ignored. So are values outside 35 to 180.
 - The median of the first 20 good readings is tonight's starting point.
 - You have settled when, over the last 30 seconds, the middle 80% of readings are within 6 bpm of each other and the median is no more than 2 bpm above the starting point. At least 90 seconds must have passed since the starting point was found.
-- The closer you are to that, the slower and quieter the voice, the longer the pauses and the dimmer the lamps.
+- Your head must also have been still: over the same 30 seconds, the nose moves no more than 7% of the distance between your eyes from one second to the next, in at least 70% of them.
+- The closer you are to that, and the longer the story has run, the slower and quieter the voice, the longer the pauses and the dimmer the lamps.
 - If the camera loses you, the story carries on. Missing data never counts as settling. After 12 minutes it closes by itself.
+
+Breathing rate was tried and left out. In our tests it was often unstable, and while it is requested the SDK needs to see your chest, which a blanket covers.
 
 These numbers are choices for pacing a story. They are not a measure of sleep, stress or health.
 
@@ -37,17 +40,19 @@ These numbers are choices for pacing a story. They are not a measure of sleep, s
 ## Privacy
 
 - The camera turns on only after you press the button, and turns off when the story stops.
-- The app does not save or send video or pulse readings. SDK telemetry is turned off (`enableTelemetry: false`). The SDK still uses the network to check the API key.
+- The app does not save or send video or readings. SDK telemetry is turned off (`enableTelemetry: false`). The SDK still uses the network to check the API key.
 - One bookmark is kept on your computer: the line you reached, the time, and why it stopped. **Erase my place** deletes it.
-- No microphone, no AI service.
+- No microphone. No AI service runs while you use it: the voice and the moving pictures were made beforehand.
 
 This is not a medical device, and it does not diagnose or treat anything.
 
 ## Credits
 
 **Existing work:** the characters, the street painting and the logo come from [Havenby](https://havenby.com.tw), an earlier project by the same maker.
-They were not made for this challenge. The app, the story text, the night lighting and the pulse logic are new.
+They were not made for this challenge. The app, the story text, the night lighting and the signal logic are new.
 Everything in `art/` belongs to Havenby and is not covered by the MIT licence.
+
+**Made with AI for this entry:** Luci's narration in `audio/` is a synthetic voice (VoxCPM2, run locally), not a recording of a real person.
 
 [SmartSpectra Node SDK](https://presagetech.com/docs/smartspectra-sdk/nodejs) by Presage, under its own licence. Electron and esbuild.
 The window setup follows the pattern in the SDK's Electron documentation. Code in this repository is MIT.
