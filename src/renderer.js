@@ -9,9 +9,10 @@ const LIMIT_S = { camera: 12 * 60, none: 5 * 60 };
 const HINTS = {
   kNoFaceFound: 'I can\'t see your face.', kMultipleFacesFound: 'I can see more than one face.',
   kTooDark: 'It\'s too dark to read you. A small lamp facing you helps.', kTooBright: 'The light on your face is too bright.',
+  kChestNotVisible: 'I can see your face, but not your chest. Tilt the screen down a little, or sit further back.',
   kExcessiveMotion: 'You\'re moving, so I\'m not trusting this reading.', kFaceNotForward: 'Turn a little towards the camera.',
   kFaceTooFar: 'You\'re a little far away.', kFaceTooClose: 'You\'re very close to the camera.',
-  kFaceNotCentered: 'You\'re off to one side.', kFaceTooHigh: 'Your face is near the top edge.', kFaceTooLow: 'Your face is near the bottom edge.',
+  kFaceNotCentered: 'You\'re off to one side.', kFaceTooHigh: 'Your face is too high in the picture. Tilt the screen up a little.', kFaceTooLow: 'Your face is too low in the picture. Tilt the screen down a little.',
   kFrameRateTooLow: 'The camera is running slowly.', kCameraTuning: 'The camera is adjusting.',
 };
 const nameOf = (table, code) => Object.keys(table).find((k) => table[k] === code);
@@ -76,7 +77,7 @@ speechSynthesis.addEventListener('voiceschanged', pickVoice);
 
 const played = (id, calm) => new Promise((done, fail) => {
   clip = new Audio(`audio/${id}.mp3`);
-  clip.playbackRate = 1 - 0.15 * calm; // the pitch stays the same
+  clip.playbackRate = 1 - 0.1 * calm; // the pitch stays the same
   clip.volume = 1 - 0.4 * calm;
   clip.onended = clip.onpause = done;
   clip.onerror = fail;
@@ -140,11 +141,11 @@ async function begin(useCamera) {
   }
   const me = night = { stopped: null, lost: null };
   const settle = createSettle();
-  let latest = null, hint = '', signal = null;
+  let latest = null, hint = 'Starting the camera.', signal = null;
   const place = loadPlace();
   let i = place?.line ?? 0;
 
-  document.body.dataset.scene = 'story';
+  document.body.dataset.scene = useCamera && !config.simulated ? 'framing' : 'story';
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) luci.forEach((v) => v.play());
   $('controls').hidden = false;
   $('panel').hidden = $('toggle-panel').hidden = !useCamera;
@@ -155,9 +156,28 @@ async function begin(useCamera) {
 
   if (useCamera) {
     signal = openSignal(config, (r) => { latest = r; settle.add(r); }, settle.addFace, (h) => { hint = h; },
-      (code, message, retryable) => { console.error('SmartSpectra', code, message, retryable); if (!retryable) me.lost = `The camera reading stopped (${code}). The story will close on a timer instead.`; });
-    signal.start().catch((e) => { console.error(e); me.lost = 'The camera could not start. The story will close on a timer instead.'; });
+      (code, message, retryable) => { console.error('SmartSpectra', code, message, retryable); 
+        // Marked retryable, but the SDK has already ended the session by then. A dark room makes webcams this slow.
+        if (code === 'kSustainedLowFrameRate') me.lost = 'The camera is too slow to read you, which usually means the room is too dark. Try a small lamp facing you.';
+        else if (!retryable) me.lost = `The camera reading stopped (${code}).`;
+      });
+    signal.start().catch((e) => { console.error(e); me.lost = 'The camera could not start.'; });
   }
+
+  // The SDK reads nothing until the face and chest are both in the picture, so get that right before the lights go down.
+  for (let good = 0; document.body.dataset.scene === 'framing' && !me.stopped && !me.lost && !me.anyway && good < 12; good++) {
+    if (hint) good = -1;
+    $('line').textContent = hint || 'There you are. Stay like that.';
+    await wait(250);
+  }
+  if (me.stopped || (me.lost && document.body.dataset.scene === 'framing')) {
+    $('problem').textContent = me.stopped ? '' : me.lost;
+    await signal.close().catch((e) => console.error(e));
+    night = null;
+    return showDoor();
+  }
+  $('line').textContent = '';
+  document.body.dataset.scene = 'story';
 
   const startedAt = now();
   let calm = 0, settled = false;
@@ -170,8 +190,8 @@ async function begin(useCamera) {
     if (!useCamera) return;
     $('pulse').firstElementChild.textContent = s.readable && !me.lost ? Math.round(latest.value) : '--';
     $('meter').setAttribute('aria-valuenow', Math.round(calm * 100));
-    $('why').textContent = me.lost
-      ?? (hint || (!s.readable ? 'Looking for your pulse. This takes about half a minute.'
+    $('why').textContent = me.lost ? `${me.lost} The story will close on a timer.`
+      : (hint || (!s.readable ? 'Looking for your pulse. This takes about half a minute.'
         : s.baseline === null ? 'Finding tonight\'s starting point.'
         : !s.judged ? 'Waiting for half a minute of clear readings.'
         : settled ? 'Settled. The story will stop at this lamp.'
@@ -220,6 +240,7 @@ function stop() {
 $('begin').onclick = () => begin(true);
 $('no-camera').onclick = () => begin(false);
 $('stop').onclick = stop;
+$('anyway').onclick = () => { if (night) night.anyway = true; };
 $('forget').onclick = () => { localStorage.removeItem('place'); showDoor(); };
 $('toggle-panel').onclick = (e) => {
   const hide = !$('panel').hidden;

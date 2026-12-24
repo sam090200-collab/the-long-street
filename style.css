@@ -53,5 +53,10 @@ body[data-scene=door] #line { display: none; }
 #simulated { color: #221a08; background: var(--lamp); padding: 0 8px; font-size: 13px; font-weight: 700; width: fit-content; }
 #meter { height: 6px; background: #2a3353; border-radius: 3px; margin-top: 6px; }
 #meter i { display: block; height: 100%; width: calc(var(--calm) * 100%); background: var(--lamp); border-radius: 3px; transition: width 1s; }
+/* Before the story: a big mirror to line up face and chest. */
+body[data-scene=framing] #luci, body[data-scene=framing] #residents, body[data-scene=framing] #toggle-panel, body[data-scene=framing] #panel > div { display: none; }
+body[data-scene=framing] #panel { left: 50%; top: 24%; bottom: auto; translate: -50%; }
+body[data-scene=framing] #preview { width: min(62vw, 100vh); }
+body:not([data-scene=framing]) #anyway { display: none; }
 #controls { position: fixed; right: 20px; bottom: 20px; display: flex; gap: 10px; }
 @media (prefers-reduced-motion: reduce) { #world { transition: none; } #lantern { animation: none; } }

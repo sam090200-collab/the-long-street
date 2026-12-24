@@ -18,7 +18,7 @@ No key or camera? Choose **Begin without a camera** for a five-minute version, o
 
 Tested on Windows 11. The first `npm install` is large because the SDK ships a runtime for every platform.
 
-For a good reading: a small lamp facing you, your face towards the camera, and the laptop on something that doesn't move.
+For a good reading: a small lamp facing you, your face towards the camera, the blanket below your chest, and the laptop on something that doesn't move.
 
 ## How your signals decide
 
@@ -31,7 +31,9 @@ For a good reading: a small lamp facing you, your face towards the camera, and t
 - The closer you are to that, and the longer the story has run, the slower and quieter the voice, the longer the pauses and the dimmer the lamps.
 - If the camera loses you, the story carries on. Missing data never counts as settling. After 12 minutes it closes by itself.
 
-Breathing rate was tried and left out. In our tests it was often unstable, and while it is requested the SDK needs to see your chest, which a blanket covers.
+Tried and left out: breathing rate, which was often unstable in our tests, and closed eyes, which blink detection did not show reliably.
+
+In our tests the SDK gave no pulse and no face landmarks while it reported that the chest was not visible. So the app first shows you a mirror, and starts the story once your face and chest are both in the picture.
 
 These numbers are choices for pacing a story. They are not a measure of sleep, stress or health.
 
