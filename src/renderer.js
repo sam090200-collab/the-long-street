@@ -2,7 +2,7 @@
 const { SmartSpectraSDK, ValidationCode, SmartSpectraErrorCode, MetricType } = require('@smartspectra/node-sdk/renderer');
 const { decodeMetrics } = require('@smartspectra/node-sdk/messages');
 const { createSettle } = require('./settle');
-const { STREET, LINES, TURN, CLOSING, again } = require('./story');
+const { STREET, LINES, CLOSING, again } = require('./story');
 
 const LIMIT_S = { camera: 12 * 60, none: 5 * 60 };
 const HINTS = {
@@ -27,7 +27,7 @@ const loadPlace = () => {
 };
 const savePlace = (line, why) => localStorage.setItem('place', JSON.stringify({ line, why, at: new Date().toISOString() }));
 
-const WHY = { settled: 'because your pulse had settled', timer: 'because it was getting late', you: 'because you stopped it' };
+const WHY = { settled: 'where your pulse settled', timer: 'because it was getting late', you: 'because you stopped it' };
 function showDoor() {
   document.body.dataset.scene = 'door';
   document.body.style.setProperty('--calm', 0);
@@ -36,7 +36,11 @@ function showDoor() {
   $('bookmark').hidden = $('forget').hidden = !place;
   if (place) {
     const when = new Date(place.at).toLocaleString('en', { weekday: 'long', hour: 'numeric', minute: '2-digit' });
-    $('bookmark').textContent = `Last time, on ${when}, the story stopped at ${LINES[place.line].place}, ${WHY[place.why] ?? ''}. It will carry on from there.`;
+    $('bookmark').textContent = place.why === 'ending'
+      ? `You heard the ending on ${when}. The lamplighter is back at the corner.`
+      : place.why === 'settled'
+        ? `You missed the ending on ${when}. You got as far as ${LINES[place.line].place}, ${WHY.settled}. Tonight carries on from there.`
+        : `On ${when} the story stopped at ${LINES[place.line].place}, ${WHY[place.why] ?? ''}. Tonight carries on from there.`;
   }
   lightFrom(place ? LINES[place.line].stop : 0);
 }
@@ -174,7 +178,7 @@ async function begin(useCamera) {
 
   const outOfTime = () => now() - startedAt > (useCamera && !me.lost ? LIMIT_S.camera : LIMIT_S.none);
   let why = null;
-  if (place) await speak(`again-${LINES[i].stop}`, again(LINES[i].place), 0);
+  if (place && place.why !== 'ending') await speak(`again-${LINES[i].stop}`, again(LINES[i].place), 0);
   while (!me.stopped) {
     const line = LINES[i];
     if (line.first) lightFrom(line.stop);
@@ -182,10 +186,9 @@ async function begin(useCamera) {
     if (me.stopped) break; // interrupted: keep this line as the place, so it is heard again
     if (line.last) stops()[line.stop].classList.remove('lit');
     i = (i + 1) % LINES.length;
-    why = settled ? 'settled' : outOfTime() ? 'timer' : null;
+    why = i === 0 ? 'ending' : settled ? 'settled' : outOfTime() ? 'timer' : null;
     if (why) break;
     await wait(1100 + 2200 * calm);
-    if (i === 0 && !me.stopped) await speak('turn', TURN, calm);
   }
   why = me.stopped ? 'you' : why;
   savePlace(i, why);
@@ -195,7 +198,7 @@ async function begin(useCamera) {
   if (why !== 'you') {
     document.body.dataset.scene = 'closed';
     stops().forEach((el) => el.classList.remove('lit'));
-    for (const [n, text] of CLOSING[why].entries()) { if (me.stopped) break; await speak(`${why}-${n}`, text, 1); await wait(1200); }
+    for (const [n, text] of CLOSING[why].entries()) { if (me.stopped) break; await speak(`${why}-${n}`, text, why === 'ending' ? calm : 1); await wait(1200); }
     $('line').textContent = '';
     if (!me.stopped) await new Promise((r) => { me.wake = r; }); // stay dark until a key or click
   }

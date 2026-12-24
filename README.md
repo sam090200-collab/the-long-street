@@ -1,7 +1,7 @@
 # The Long Street
 
-A bedtime story you never hear the end of. A lamplighter walks down a street, turning down one lamp at a time.
-When your pulse settles, the story stops at that lamp and the screen goes dark. Tomorrow it carries on from there.
+**Can you stay awake for the ending?** A lamplighter walks down a street, turning down one lamp at a time. There is an ending, at the last lamp.
+When your pulse settles, the story stops where it is and the screen goes dark. Tomorrow it carries on from there. It never tells you to relax.
 
 Built for the Presage SmartSpectra SDK Challenge: Round Two.
 

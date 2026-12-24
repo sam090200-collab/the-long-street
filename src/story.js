@@ -1,4 +1,5 @@
-// One street, one lamp per stop. Any line is a safe place to stop, so nothing here may be a cliffhanger.
+// One street, one lamp per stop. The story is trying to make you miss its ending, so it never hurries,
+// never asks you to relax, and every line is a safe place to stop.
 'use strict';
 
 const STREET = [
@@ -60,17 +61,22 @@ const STREET = [
     'She does not count them. She turns down the one she is standing under.' ] },
 ];
 
-// Said when the street comes round to the beginning, so the story has no last page.
-const TURN = 'At the end of the street there is a corner, and around the corner, there is another street.';
+// The ending is real. You hear it only if you are still up at the last lamp.
+const ENDING = [
+  'At the top of the street, there is one last lamp.',
+  'She does not turn this one down. It is beside her own front door, and she is home.',
+  'That was the ending. You stayed up for it. Good night.',
+];
 
 const LINES = STREET.flatMap(({ place, lines }, stop) =>
   lines.map((text, i) => ({ stop, place, text, first: i === 0, last: i === lines.length - 1 })));
 
 const CLOSING = {
-  settled: ['That is far enough for tonight.', 'The rest of the street will wait for you. Good night.'],
-  timer: ['It is late, and the lamplighter is going home.', 'We will carry on from here. Good night.'],
+  ending: ENDING,
+  settled: ['That is far enough.', 'You will not hear the ending tonight. Good night.'],
+  timer: ['It is late, and the lamplighter is going home.', 'The ending will keep. Good night.'],
 };
 
 const again = (place) => `Last time, we stopped at ${place}.`;
 
-module.exports = { STREET, LINES, TURN, CLOSING, again };
+module.exports = { STREET, LINES, CLOSING, again };
