@@ -55,7 +55,7 @@ This is not a medical device, and it does not diagnose or treat anything.
 They were not made for this challenge. The app, the story text, the night lighting and the signal logic are new.
 Everything in `art/` belongs to Havenby and is not covered by the MIT licence.
 
-**Made with AI for this entry:** Luci's narration in `audio/` is a synthetic voice (VoxCPM2, run locally), not a recording of a real person.
+**Made with AI for this entry:** Luci's narration in `audio/` is an AI voice (VoxCPM2, run locally), made from a real person's recording with their consent. It may not be used to make other voices.
 
 [SmartSpectra Node SDK](https://presagetech.com/docs/smartspectra-sdk/nodejs) by Presage, under its own licence. Electron and esbuild.
 The window setup follows the pattern in the SDK's Electron documentation. Code in this repository is MIT.
