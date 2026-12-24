@@ -11,8 +11,8 @@ const RULES = {
   steadySpread: 10,    // bpm between the 10th and 90th percentile; a real pulse at rest swung by 5 to 8, moving gave 14 to 18
   maxRise: 1.5,        // bpm between the older and newer half of the window: steady or falling, not climbing
   baselineMargin: 3,   // bpm above tonight's own starting point that still counts
-  minStoryS: 90,       // never close before this much story
-  maxDrift: 0.07,      // head movement per second, in eye distances: sitting still measured about 0.01, turning 0.65
+  minStoryS: 60,       // never close sooner than this after tonight's starting point was found
+  maxDrift: 0.12,      // head movement per second, in eye distances: listening quietly measured 0.01 to 0.12, turning 0.65
   minFaceS: 20,        // seconds of the window in which the face was seen
 };
 

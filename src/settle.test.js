@@ -19,10 +19,10 @@ const wobble = (t) => Math.sin(t / 4);
 
 test('a pulse that comes down and holds steady closes the story', () => {
   const at = run(300, (t) => ({ value: Math.max(66, 78 - t / 10) + wobble(t) }));
-  assert.ok(at >= 109 && at < 200, `settled at ${at}`);
+  assert.ok(at >= 79 && at < 200, `settled at ${at}`);
 });
 test('someone already calm still gets the minimum story', () => {
-  assert.strictEqual(run(300, (t) => ({ value: 62 + wobble(t) })), 109);
+  assert.strictEqual(run(300, (t) => ({ value: 62 + wobble(t) })), 79);
 });
 test('a rising pulse never closes it', () => {
   assert.strictEqual(run(300, (t) => ({ value: 65 + t / 10 })), null);
@@ -44,7 +44,7 @@ test('a steady pulse is not enough while the head keeps moving, or cannot be see
   assert.strictEqual(run(300, calm, () => null), null);
 });
 test('one turn of the head does not reset a still half minute', () => {
-  assert.strictEqual(run(300, (t) => ({ value: 62 + wobble(t) }), (t) => ({ x: t < 100 ? 640 : 700, y: 370, eyes: 100 })), 109);
+  assert.strictEqual(run(300, (t) => ({ value: 62 + wobble(t) }), (t) => ({ x: t < 100 ? 640 : 700, y: 370, eyes: 100 })), 79);
 });
 test('a resumed night always has at least three stops of story left', () => {
   const { LINES, resume } = require('./story');

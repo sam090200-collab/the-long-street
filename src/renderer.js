@@ -96,6 +96,15 @@ function speak(id, text, calm) {
 
 // ---- signal ----
 function openSignal(config, onReading, onFace, onHint, onError) {
+  if (config.replay) {
+    const t0 = now(), first = config.replay.find((x) => x.t).t;
+    const timers = config.replay.map((x) => setTimeout(() => {
+      if (x.pulse) return onReading({ ...x.pulse, t: now() });
+      onHint(x.hint);
+      if (x.face && !x.hint) onFace({ ...x.face, t: now() });
+    }, ((x.pulse ?? x).t - first) * 1000 - (now() - t0) * 1000));
+    return { start: async () => {}, close: async () => timers.forEach(clearTimeout) };
+  }
   if (config.simulated) {
     const t0 = now();
     const id = setInterval(() => {
@@ -150,7 +159,7 @@ async function begin(useCamera) {
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) luci.forEach((v) => v.play());
   $('controls').hidden = false;
   $('panel').hidden = $('toggle-panel').hidden = !useCamera;
-  $('simulated').textContent = [config.simulated && 'SIMULATED SIGNAL', config.logging && 'SAVING A TEST LOG'].filter(Boolean).join(' · ');
+  $('simulated').textContent = [config.simulated && (config.replay ? 'REPLAYED RECORDING' : 'SIMULATED SIGNAL'), config.logging && 'SAVING A TEST LOG'].filter(Boolean).join(' · ');
   $('simulated').hidden = !$('simulated').textContent;
   $('preview').hidden = config.simulated;
   $('line').textContent = '';
@@ -167,9 +176,9 @@ async function begin(useCamera) {
   }
 
   // The SDK reads nothing until the face and chest are both in the picture, so get that right before the lights go down.
-  for (let good = 0; document.body.dataset.scene === 'framing' && !me.stopped && !me.lost && !me.anyway && good < 12; good++) {
+  for (let good = 0; document.body.dataset.scene === 'framing' && !me.stopped && !me.lost && !me.anyway && good < 24; good++) {
     if (hint) good = -1;
-    $('line').textContent = hint || 'There you are. Stay like that.';
+    $('line').textContent = hint || 'There you are. Get comfortable, and stay like that.';
     await wait(250);
   }
   if (me.stopped || (me.lost && document.body.dataset.scene === 'framing')) {
@@ -186,7 +195,8 @@ async function begin(useCamera) {
   const ticker = setInterval(() => {
     const s = settle.state(now());
     // Losing the signal must never close the story, and must not keep a camera-length night waiting.
-    settled = useCamera && !me.lost && s.settled;
+    // Kept once reached: the story can only stop between lines, and the moment may have passed by then.
+    settled ||= useCamera && !me.lost && s.settled;
     calm = s.calm;
     document.body.style.setProperty('--calm', calm.toFixed(3));
     if (!useCamera) return;

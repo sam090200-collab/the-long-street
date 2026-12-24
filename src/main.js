@@ -6,6 +6,9 @@ const { bindSmartSpectraIpc } = require('@smartspectra/node-sdk/main');
 
 const root = path.join(__dirname, '..');
 const simulated = process.argv.includes('--simulate');
+// `--replay=night-<time>.log` feeds a saved test log through the app instead of a camera, labelled on screen.
+const replayFile = process.argv.find((a) => a.startsWith('--replay='))?.slice(9);
+const replay = replayFile && fs.readFileSync(path.resolve(root, replayFile), 'utf8').trim().split('\n').map((l) => JSON.parse(l));
 // Off unless asked for: `npm start -- --log` writes the numbers behind each decision to night-<time>.log, here only.
 const logFile = process.argv.includes('--log') && path.join(root, `night-${Date.now()}.log`);
 
@@ -21,7 +24,7 @@ app.whenReady().then(() => {
     callback(permission === 'media' && types.length === 1 && types[0] === 'video' && details.requestingUrl.startsWith('file://'));
   });
   session.defaultSession.registerPreloadScript({ type: 'frame', filePath: path.join(__dirname, 'preload.js') });
-  ipcMain.handle('goodnight:config', () => ({ apiKey: simulated ? '' : readKey(), simulated, logging: !!logFile }));
+  ipcMain.handle('goodnight:config', () => ({ apiKey: simulated || replay ? '' : readKey(), simulated: simulated || !!replay, replay, logging: !!logFile }));
   ipcMain.on('goodnight:log', (_e, line) => { if (logFile) fs.appendFileSync(logFile, `${JSON.stringify(line)}\n`); });
 
   const win = new BrowserWindow({
