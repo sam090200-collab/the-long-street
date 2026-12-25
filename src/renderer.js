@@ -128,7 +128,7 @@ function openSignal(config, onReading, onFace, onHint, onError) {
   }
   const sdk = new SmartSpectraSDK({ apiKey: config.apiKey, requestedMetrics: [MetricType.PULSE_RATE, MetricType.FACE_LANDMARKS], enableTelemetry: false });
   let lastStamp;
-  sdk.on('streamAvailable', (stream) => { $('preview').srcObject = stream; });
+  sdk.on('streamAvailable', (stream) => { $('preview').srcObject = stream; $('preview').play().catch(() => {}); });
   sdk.on('validationStatus', (code) => onHint(HINTS[nameOf(ValidationCode, code)] ?? ''));
   sdk.on('metrics', (buf) => {
     const m = decodeMetrics(buf);
