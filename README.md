@@ -5,6 +5,8 @@ When your pulse is steady and your head is still, the story stops where it is an
 
 Built for the Presage SmartSpectra SDK Challenge: Round Two.
 
+**[Try it in your browser](https://sam090200-collab.github.io/the-long-street/)**, with no install, key or camera. The signal there is made up: do nothing and the story stops by itself, or press "Turn my head" to keep it going. It uses the same story and stop rule, but the pulse rule runs four times faster. The page is built from [`web/`](web) with `npm run web`.
+
 ## Run it
 
 You need Node.js 20 or newer, a webcam, and a Presage API key from <https://physiology.presagetech.com>.
