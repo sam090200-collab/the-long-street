@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; media-src 'self' blob:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Long Street</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="web.css">
+</head>
+<body data-scene="door">
+<div id="stage" aria-hidden="true">
+  <div class="room wide"><video src="art/room-wide.webm" loop muted playsinline></video><div class="glass"><video class="view" src="art/view-rain.webm" loop muted playsinline></video><video class="view pass" src="art/view-pass.webm" muted playsinline></video></div></div>
+  <div class="room tall"><div class="glass"><video class="view" src="art/view-rain.webm" loop muted playsinline></video><video class="view pass" src="art/view-pass.webm" muted playsinline></video></div></div>
+  <div id="luci">
+    <video class="talk" src="art/luci-talk.webm" loop muted playsinline></video><video class="asleep" src="art/luci-asleep.webm" loop muted playsinline></video><video class="flame" src="art/luci-flame.webm" muted playsinline></video>
+    <img class="still" src="art/luci-still.webp" alt="">
+    <div id="residents">
+      <img data-who="nova" src="art/nova.webp" alt=""><img data-who="pomi" src="art/pomi.webp" alt=""><img data-who="seth" src="art/seth.webp" alt="">
+      <img data-who="kro" src="art/kro.webp" alt=""><img data-who="cherry" src="art/cherry.webp" alt=""><img data-who="shen" src="art/shen.webp" alt="">
+    </div>
+  </div>
+  <div id="home"></div>
+</div>
+<div id="dark" aria-hidden="true"></div>
+
+<main id="door">
+  <img class="logo" src="art/logo.webp" alt="Havenby">
+  <h1>The Long Street</h1>
+  <p class="dare">Can you stay awake for the ending?</p>
+  <p class="lead">Luci fought in the war between heaven and hell. She will tell you who won, at the last lamp on the street.</p>
+  <p id="bookmark" hidden></p>
+  <section aria-labelledby="demo-title">
+    <h2 id="demo-title">A demo with a made-up signal</h2>
+    <ul>
+      <li><b>Do nothing</b>, and you are lying still. The story stops by itself in about half a minute.</li>
+      <li><b>Press "Turn my head"</b>, and Luci notices. Keep doing it, and the story goes on.</li>
+      <li>This page uses no camera. The real app reads your pulse and head movement through a webcam, with the Presage SmartSpectra SDK. The story and the stop rule are the same code, but here the pulse rule runs four times faster.</li>
+      <li>Your place in the story is kept in this browser. You can erase it here. This is a story, not a medical or sleep device.</li>
+    </ul>
+  </section>
+  <div class="buttons">
+    <button id="begin" class="primary">Begin</button>
+    <button id="no-camera">Begin without a camera</button>
+    <button id="forget" class="quiet" hidden>Erase my place</button>
+  </div>
+  <p class="small">Best with sound. <a href="https://youtu.be/yKC7fSSiqYg">Watch it with a real pulse</a> · <a href="https://github.com/sam090200-collab/the-long-street">Get the real app</a></p>
+  <p id="problem" role="alert"></p>
+</main>
+
+<p id="line" aria-live="polite"></p>
+<div id="lanterns" aria-hidden="true"></div>
+
+<aside id="panel" hidden aria-label="Live signal">
+  <video id="preview" muted playsinline></video>
+  <div>
+    <p id="simulated" hidden></p>
+    <p id="pulse"><b>--</b> <span>bpm</span></p>
+    <p id="why"></p>
+    <div id="act"><svg id="head" viewBox="0 0 52 52" aria-hidden="true"><path d="M6 52c0-12 9-16 20-16s20 4 20 16z" fill="#6b7392"/><ellipse cx="26" cy="22" rx="14" ry="17" fill="#f0c9a0"/><g fill="#221a08"><circle cx="20" cy="20" r="2"/><circle cx="32" cy="20" r="2"/><path d="M26 22l-2 6h4z"/></g></svg><button id="turn" class="primary">Turn my head</button></div>
+    <div id="meter" role="meter" aria-label="How settled" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+  </div>
+</aside>
+<nav id="controls" hidden>
+  <button id="anyway">Begin anyway</button>
+  <button id="toggle-panel" aria-pressed="true">Hide signal</button>
+  <button id="stop">Stop</button>
+</nav>
+<p id="back">Tap or press any key to go back.</p>
+<script src="web.js"></script>
+</body>
+</html>

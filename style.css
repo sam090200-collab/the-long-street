@@ -1,0 +1,90 @@
+:root { --night: #0b1020; --paper: #f3e9d2; --soft: #b9b4a5; --lamp: #ffcf7a; --calm: 0; --out: 0; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; height: 100vh; overflow: hidden; background: var(--night); color: var(--paper); font: 18px/1.5 Georgia, 'Times New Roman', serif; }
+#stage, #home { position: fixed; inset: 0; overflow: hidden; }
+/* The room comes in two shapes. Each keeps its own pixels, scaled to cover the window, so the glass mask always fits. */
+.room { position: absolute; left: 50%; top: 50%; width: var(--w); height: var(--h); translate: -50% -50%; scale: max(calc(100vw / var(--w)), calc(100vh / var(--h))); filter: brightness(calc(1 - var(--out) * .05)); transition: filter 4s; }
+.room.wide { --w: 1920px; --h: 1080px; }
+.room.tall { --w: 1088px; --h: 1920px; background: url(art/room-tall.webp) 0 0 / 100% 100%; display: none; }
+.room video { width: 100%; height: 100%; object-fit: fill; }
+@media (max-aspect-ratio: 1/1) { .room.wide { display: none; } .room.tall { display: block; } }
+/* Outside: angels and demons pass behind the window frame, the curtain and the plant. */
+.glass { position: absolute; inset: 0; mask: url(art/glass-wide.webp) 0 0 / 100% 100%; }
+.tall .glass { mask-image: url(art/glass-tall.webp); }
+.room .view { position: absolute; left: 0; top: 0; width: 486px; height: 864px; }
+.tall .view { left: -154px; top: 50px; width: 608px; height: 1081px; }
+.view.pass { opacity: 0; transition: opacity .8s; }
+.passing .view.pass { opacity: 1; }
+/* Luci is her own layer, cut out, sitting on the bottom edge whatever the window's shape. */
+#luci { --size: min(85vh, 112vw); position: absolute; left: 53%; bottom: 0; width: var(--size); height: var(--size); translate: -50%; filter: drop-shadow(1vh 2vh 2vh rgb(5 3 15 / .6)) brightness(calc(1 - var(--out) * .03)); transition: opacity 3s, filter 4s; }
+@media (max-aspect-ratio: 1/1) { #luci { left: 50%; } }
+#luci video { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* The storyteller gets sleepy before you do. */
+#luci .asleep { opacity: clamp(0, (var(--calm) - .55) * 4, 1); transition: opacity 4s; }
+#luci .talk { opacity: calc(1 - clamp(0, (var(--calm) - .75) * 4, 1)); transition: opacity 4s; }
+#luci .flame { opacity: 0; transition: opacity .6s; }
+#luci.blazing .flame { opacity: 1; }
+#luci.blazing .talk { opacity: 0; transition: opacity .4s .5s; }
+#luci:not(.blazing) .flame { transition-delay: .3s; }
+/* The residents are paper figures standing in the book. */
+#residents img { position: absolute; left: 49.5%; bottom: 13.5%; height: 17%; translate: -50%; scale: 1 0; transform-origin: 50% 100%; filter: drop-shadow(0 0 1px #fff6df) drop-shadow(0 0 1px #fff6df) sepia(.25) brightness(.95); transition: scale 1.6s ease-in-out; }
+#residents img.here { scale: 1 1; }
+body[data-scene=door] #luci, body[data-scene=framing] #luci, body[data-scene=closed] #luci { opacity: 0; }
+/* The ending: everyone is on the steps at home, under the one lamp that stays on. */
+#home { background: radial-gradient(circle 80vh at 24% 48%, transparent 20%, rgb(11 16 32 / .9)), url(art/street-lit.webp) 0 100% / cover; opacity: 0; transition: opacity 4s; }
+body[data-scene=ending] #home { opacity: 1; }
+body[data-scene=ending] #dark { opacity: 0; }
+#dark { opacity: 0; }
+#dark { position: fixed; inset: 0; background: #000; opacity: calc(var(--calm) * .3); pointer-events: none; transition: opacity 3s; }
+body[data-scene=closed] #dark { opacity: 1; transition: opacity 8s; }
+
+#door { position: fixed; inset: 0; margin: auto; width: min(780px, 92vw); height: fit-content; max-height: 96vh; overflow: auto; padding: 28px 36px; background: rgb(11 16 32 / .88); border-radius: 14px; }
+body:not([data-scene=door]) #door { display: none; }
+.logo { float: right; width: 108px; margin: -6px -8px 0 0; }
+h1 { margin: 0 0 6px; font-size: 40px; font-weight: normal; }
+h2 { margin: 0 0 4px; font-size: 18px; color: var(--lamp); font-weight: normal; }
+/* One lantern for each lamp on the street. The one you are at dims as you settle, and flickers when you move. */
+#lanterns { position: fixed; right: 26px; bottom: 84px; display: flex; gap: 12px; }
+#lanterns i { width: 24px; height: 32px; border-radius: 45% / 38%; border: solid #5b4632; border-width: 4px 1px; background: repeating-linear-gradient(90deg, #ffe0a0 0 6px, #f0b660 6px 7px); box-shadow: 0 0 12px rgb(255 196 104 / .45); opacity: .6; transition: background 3s, box-shadow 3s, opacity 3s, scale 1s; }
+#lanterns .here { scale: 1.45; margin: 0 7px; opacity: calc(1 - var(--calm) * .6); box-shadow: 0 0 calc(30px - var(--calm) * 22px) 4px rgb(255 196 104 / .8); }
+#lanterns .out { background: #1a1c2b; box-shadow: none; opacity: .75; }
+#lanterns.stirred .here { animation: flicker .35s steps(2, jump-none) infinite alternate; }
+@keyframes flicker { from { filter: brightness(1.25); } to { filter: brightness(.55); } }
+body[data-scene=door] #lanterns, body[data-scene=framing] #lanterns, body[data-scene=ending] #lanterns { display: none; }
+body[data-scene=closed] #lanterns { right: 50%; translate: 50%; bottom: 40%; opacity: 0; animation: gone 30s 6s ease-in; animation-fill-mode: backwards; }
+
+/* On the dark screen: how far you got, then nothing. */
+body[data-scene=closed] #line { top: 46%; color: var(--soft); opacity: 0; animation: gone 30s 6s ease-in; animation-fill-mode: backwards; }
+@keyframes gone { 0% { opacity: 0; } 8%, 70% { opacity: .75; } 100% { opacity: 0; } }
+.dare { margin: 0 0 6px; font-size: 26px; color: var(--lamp); }
+.lead { margin: 0 0 14px; font-size: 20px; }
+#bookmark { margin: 0 0 14px; padding-left: 14px; border-left: 3px solid var(--lamp); }
+ul { margin: 0 0 16px; padding-left: 20px; font-size: 16px; }
+.small { margin: 12px 0 0; font-size: 15px; color: var(--soft); }
+#problem { margin: 8px 0 0; color: #ffb3a0; }
+.buttons { display: flex; flex-wrap: wrap; gap: 10px; }
+button { font: inherit; font-size: 17px; padding: 9px 18px; border-radius: 999px; border: 1px solid #6b7392; background: #1b2340; color: var(--paper); cursor: pointer; }
+button.primary { background: var(--lamp); border-color: var(--lamp); color: #221a08; }
+button.quiet { background: none; }
+button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+
+#line { position: fixed; left: 50%; top: 2.5%; translate: -50%; width: min(1000px, 90vw); margin: 0; text-align: center; text-wrap: balance; font-size: clamp(20px, min(4vh, 4.4vw), 44px); line-height: 1.35; text-shadow: 0 0 12px #000, 0 2px 6px #000; transition: opacity 1.2s; opacity: calc(1 - var(--calm) * .35); }
+body[data-scene=door] #line { display: none; }
+#panel { position: fixed; left: 20px; bottom: 20px; display: flex; gap: 14px; align-items: center; padding: 12px 16px 12px 12px; background: rgb(11 16 32 / .85); border-radius: 12px; font-family: 'Segoe UI', sans-serif; }
+#panel p { margin: 0; }
+#preview { width: 176px; aspect-ratio: 16/9; object-fit: cover; scale: -1 1; border-radius: 8px; background: #000; }
+#pulse b { font-size: 32px; font-weight: 600; }
+#why { font-size: 15px; width: 260px; min-height: 44px; color: var(--soft); line-height: 1.4; }
+#simulated { color: #221a08; background: var(--lamp); padding: 0 8px; font-size: 13px; font-weight: 700; width: fit-content; }
+#meter { height: 6px; background: #2a3353; border-radius: 3px; margin-top: 6px; }
+#meter i { display: block; height: 100%; width: calc(var(--calm) * 100%); background: var(--lamp); border-radius: 3px; transition: width 1s; }
+/* Before the story: a big mirror to line up face and chest. */
+body[data-scene=framing] #toggle-panel, body[data-scene=framing] #panel > div { display: none; }
+body[data-scene=framing] #panel { left: 50%; top: 24%; bottom: auto; translate: -50%; }
+body[data-scene=framing] #preview { width: min(62vw, 100vh); }
+body:not([data-scene=framing]) #anyway { display: none; }
+#controls { position: fixed; right: 20px; bottom: 20px; display: flex; gap: 10px; }
+@media (max-aspect-ratio: 1/1) { #lanterns { gap: 6px; bottom: 74px; } #panel { bottom: auto; top: 20%; } body[data-scene=framing] #panel { top: 24%; } }
+@media (min-height: 1000px) and (min-aspect-ratio: 1/1) { #door, #panel, #controls, #lanterns { zoom: 1.6; } body[data-scene=framing] #panel { zoom: 1; } }
+@media (prefers-reduced-motion: reduce) { #lanterns.stirred .here { animation: none; } }
