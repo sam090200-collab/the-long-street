@@ -56,7 +56,12 @@ const luci = document.querySelectorAll('#stage video[loop]');
 const flame = document.querySelector('.flame');
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // Every lamp Luci turns down out there makes this room a little dimmer too.
-const lampsOut = (n) => document.body.style.setProperty('--out', n);
+const lanterns = $('lanterns');
+lanterns.innerHTML = '<i></i>'.repeat(STREET.length);
+function lampsOut(n) {
+  document.body.style.setProperty('--out', n);
+  [...lanterns.children].forEach((el, k) => { el.className = k < n ? 'out' : k === n ? 'here' : ''; });
+}
 function arrive(stop) {
   lampsOut(stop);
   for (const img of document.querySelectorAll('#residents img')) img.classList.toggle('here', img.dataset.who === STREET[stop].who);
@@ -201,6 +206,7 @@ async function begin(useCamera) {
     calm = s.calm;
     document.body.style.setProperty('--calm', calm.toFixed(3));
     if (!useCamera) return;
+    lanterns.classList.toggle('stirred', stir.moving(now()));
     if (config.logging) window.goodnight.log({ t: now(), line: i, hint, lost: me.lost, ...s, settled, face });
     $('pulse').firstElementChild.textContent = s.readable && !me.lost ? Math.round(latest.value) : '--';
     $('meter').setAttribute('aria-valuenow', Math.round(calm * 100));
@@ -244,6 +250,7 @@ async function begin(useCamera) {
   why = me.stopped ? 'you' : why;
   savePlace(i, why);
   clearInterval(ticker);
+  lanterns.classList.remove('stirred');
   $('panel').hidden = $('controls').hidden = true;
   if (signal) await signal.close().catch((e) => console.error(e));
   if (why !== 'you') {

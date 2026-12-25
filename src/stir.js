@@ -9,14 +9,14 @@ const RULES = {
 };
 
 function createStir(rules = RULES) {
-  let recent = [], before = false, movedAt = -Infinity, saidAt = -Infinity;
+  let recent = [], before = false, movedAt = -Infinity, seenAt = -Infinity, saidAt = -Infinity;
 
   // face: { t (seconds), x, y, eyes } in pixels, from face.js
   function addFace(f) {
     recent = recent.filter((p) => f.t - p.t <= 1.2);
     const from = recent[0]; // where the head was about a second ago
     const far = !!from && Math.hypot(f.x - from.x, f.y - from.y) / f.eyes >= rules.move;
-    if (far && before) movedAt = f.t; // twice running, so one bad frame is not a movement
+    if (far && before) movedAt = seenAt = f.t; // twice running, so one bad frame is not a movement
     before = far;
     recent.push(f);
   }
@@ -28,7 +28,9 @@ function createStir(rules = RULES) {
     return true;
   }
 
-  return { addFace, take };
+  const moving = (now) => now - seenAt < 1.5;
+
+  return { addFace, take, moving };
 }
 
 module.exports = { createStir };

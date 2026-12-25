@@ -30,7 +30,7 @@ For a good reading: a small lamp facing you, your face towards the camera, the b
 - You have settled when, over the last 30 seconds, the middle 80% of readings are within 10 bpm of each other, the median is no more than 3 bpm above the starting point, and the newer half is not climbing (at most 1.5 bpm above the older half). At least 60 seconds must have passed since the starting point was found.
 - Your head must also have been still: over the same 30 seconds, the nose moves no more than 12% of the distance between your eyes from one second to the next, in at least 70% of them.
 - The closer you are to that, and the longer the story has run, the quieter the voice, the longer the pauses and the dimmer the lamps.
-- Turn your head early on and Luci looks up from her book, says something like "Still awake?", and the paper dragon puffs a little fire ([`src/stir.js`](src/stir.js)). She waits for the end of her sentence, speaks up at most once every 40 seconds, and leaves you alone once you are close to settling. This never changes when the story stops.
+- Turn your head early on and Luci looks up from her book, the lantern flickers, she says something like "Still awake?", and the paper dragon puffs a little fire ([`src/stir.js`](src/stir.js)). She waits for the end of her sentence, speaks up at most once every 40 seconds, and leaves you alone once you are close to settling. This never changes when the story stops.
 - If the camera loses you, the story carries on. Missing data never counts as settling. After 12 minutes it closes by itself.
 
 Tried and left out: breathing rate, which was often unstable in our tests, and closed eyes, which blink detection did not show reliably.
@@ -54,7 +54,8 @@ This is not a medical device, and it does not diagnose or treat anything.
 ## Credits
 
 **Existing work:** the characters, the street painting and the logo come from [Havenby](https://havenby.com.tw), an earlier project by the same maker.
-They were not made for this challenge. The app, the story text, the night lighting and the signal logic are new.
+The lantern that answers your signals follows an idea from [Havenby Lantern](https://devpost.com/software/havenby-lantern), also earlier; it was drawn and coded again here.
+None of that was made for this challenge. The app, the story text, the night lighting and the signal logic are new.
 Everything in `art/` belongs to Havenby and is not covered by the MIT licence.
 
 **Made with AI for this entry:** Luci's narration in `audio/` is an AI voice (VoxCPM2, run locally), made from a real person's recording with their consent. It may not be used to make other voices.

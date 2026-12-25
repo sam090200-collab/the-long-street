@@ -51,6 +51,16 @@ body:not([data-scene=door]) #door { display: none; }
 .logo { float: right; width: 108px; margin: -6px -8px 0 0; }
 h1 { margin: 0 0 6px; font-size: 40px; font-weight: normal; }
 h2 { margin: 0 0 4px; font-size: 18px; color: var(--lamp); font-weight: normal; }
+/* One lantern for each lamp on the street. The one you are at dims as you settle, and flickers when you move. */
+#lanterns { position: fixed; right: 26px; bottom: 84px; display: flex; gap: 12px; }
+#lanterns i { width: 24px; height: 32px; border-radius: 45% / 38%; border: solid #5b4632; border-width: 4px 1px; background: repeating-linear-gradient(90deg, #ffe0a0 0 6px, #f0b660 6px 7px); box-shadow: 0 0 12px rgb(255 196 104 / .45); opacity: .6; transition: background 3s, box-shadow 3s, opacity 3s, scale 1s; }
+#lanterns .here { scale: 1.45; margin: 0 7px; opacity: calc(1 - var(--calm) * .6); box-shadow: 0 0 calc(30px - var(--calm) * 22px) 4px rgb(255 196 104 / .8); }
+#lanterns .out { background: #1a1c2b; box-shadow: none; opacity: .75; }
+#lanterns.stirred .here { animation: flicker .35s steps(2, jump-none) infinite alternate; }
+@keyframes flicker { from { filter: brightness(1.25); } to { filter: brightness(.55); } }
+body[data-scene=door] #lanterns, body[data-scene=framing] #lanterns, body[data-scene=ending] #lanterns { display: none; }
+body[data-scene=closed] #lanterns { right: 50%; translate: 50%; bottom: 40%; opacity: 0; animation: gone 30s 6s ease-in; animation-fill-mode: backwards; }
+
 /* On the dark screen: how far you got, then nothing. */
 body[data-scene=closed] #line { top: 46%; color: var(--soft); opacity: 0; animation: gone 30s 6s ease-in; animation-fill-mode: backwards; }
 @keyframes gone { 0% { opacity: 0; } 8%, 70% { opacity: .75; } 100% { opacity: 0; } }
@@ -82,5 +92,5 @@ body[data-scene=framing] #panel { left: 50%; top: 24%; bottom: auto; translate: 
 body[data-scene=framing] #preview { width: min(62vw, 100vh); }
 body:not([data-scene=framing]) #anyway { display: none; }
 #controls { position: fixed; right: 20px; bottom: 20px; display: flex; gap: 10px; }
-@media (max-aspect-ratio: 1/1) { #panel { bottom: auto; top: 20%; } body[data-scene=framing] #panel { top: 24%; } }
-@media (prefers-reduced-motion: reduce) { .flyer { display: none; } }
+@media (max-aspect-ratio: 1/1) { #lanterns { gap: 6px; bottom: 74px; } #panel { bottom: auto; top: 20%; } body[data-scene=framing] #panel { top: 24%; } }
+@media (prefers-reduced-motion: reduce) { .flyer { display: none; } #lanterns.stirred .here { animation: none; } }
