@@ -3,3 +3,4 @@ presage-key.txt
 *.log
 recordings/
 dist/
+web/dist/

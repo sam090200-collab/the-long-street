@@ -108,6 +108,7 @@ function speak(id, text, calm) {
 
 // ---- signal ----
 function openSignal(config, onReading, onFace, onHint, onError) {
+  if (config.signal) return config.signal(onReading, onFace, now); // the web demo acts out its own
   if (config.replay) {
     const t0 = now(), first = config.replay.find((x) => x.t).t;
     const timers = config.replay.map((x) => setTimeout(() => {
@@ -162,6 +163,7 @@ async function begin(useCamera) {
   }
   const me = night = { stopped: null, lost: null };
   const settle = createSettle(), stir = createStir();
+  const speed = config.speed ?? 1; // only the web demo hurries the pulse rule; its label says so
   let latest = null, face = null, hint = config.simulated ? '' : 'Starting the camera.', signal = null;
   const place = loadPlace();
   const from = resume(place?.line ?? 0);
@@ -171,14 +173,14 @@ async function begin(useCamera) {
   if (!still) luci.forEach((v) => v.play());
   $('controls').hidden = false;
   $('panel').hidden = $('toggle-panel').hidden = !useCamera;
-  $('simulated').textContent = [config.simulated && (config.replay ? 'REPLAYED RECORDING' : 'SIMULATED SIGNAL'), config.logging && 'SAVING A TEST LOG'].filter(Boolean).join(' · ');
+  $('simulated').textContent = [config.simulated && (config.replay ? 'REPLAYED RECORDING' : `SIMULATED SIGNAL${speed > 1 ? ` · ${speed}× SPEED` : ''}`), config.logging && 'SAVING A TEST LOG'].filter(Boolean).join(' · ');
   $('simulated').hidden = !$('simulated').textContent;
   $('preview').hidden = config.simulated;
   $('line').textContent = '';
   arrive(LINES[i].stop);
 
   if (useCamera) {
-    signal = openSignal(config, (r) => { latest = r; settle.add(r); if (config.logging) window.goodnight.log({ pulse: r }); }, (f) => { settle.addFace(f); stir.addFace(f); face = f; }, (h) => { hint = h; },
+    signal = openSignal(config, (r) => { latest = r; settle.add({ ...r, t: r.t * speed }); if (config.logging) window.goodnight.log({ pulse: r }); }, (f) => { settle.addFace({ ...f, t: f.t * speed }); stir.addFace(f); face = f; }, (h) => { hint = h; },
       (code, message, retryable) => { console.error('SmartSpectra', code, message, retryable); 
         // Marked retryable, but the SDK has already ended the session by then. A dark room makes webcams this slow.
         if (code === 'kSustainedLowFrameRate') me.lost = 'The camera is too slow to read you, which usually means the room is too dark. Try a small lamp facing you.';
@@ -205,7 +207,7 @@ async function begin(useCamera) {
   const startedAt = now();
   let calm = 0, settled = false, stirs = 0, noticed = false;
   const ticker = setInterval(() => {
-    const s = settle.state(now());
+    const s = settle.state(now() * speed);
     // Losing the signal must never close the story, and must not keep a camera-length night waiting.
     // Kept once reached: the story can only stop between lines, and the moment may have passed by then.
     // Moving takes it back, though.
@@ -222,7 +224,7 @@ async function begin(useCamera) {
         : s.baseline === null ? 'Finding tonight\'s starting point.'
         : !s.judged ? 'Waiting for half a minute of clear readings.'
         : settled ? 'Settled. The story will stop at this lamp.'
-        : `Started near ${Math.round(s.baseline)}. Last half minute: ${Math.round(s.median)}, varying by ${Math.round(s.spread)}. ${s.still ? 'Head still.' : s.drift === null ? 'Still looking for your head.' : 'Your head is moving.'}`));
+        : `Started near ${Math.round(s.baseline)}. Last half minute: ${Math.round(s.median)}, varying by ${Math.round(s.spread)}. ${!stir.quiet(now()) ? 'Your head just moved.' : s.still ? 'Head still.' : s.drift === null ? 'Still looking for your head.' : 'Your head is moving.'}`));
   }, 500);
 
   const outOfTime = () => now() - startedAt > (useCamera && !me.lost ? LIMIT_S.camera : LIMIT_S.none);
