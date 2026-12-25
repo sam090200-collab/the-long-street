@@ -57,6 +57,7 @@ They were not made for this challenge. The app, the story text, the night lighti
 Everything in `art/` belongs to Havenby and is not covered by the MIT licence.
 
 **Made with AI for this entry:** Luci's narration in `audio/` is an AI voice (VoxCPM2, run locally), made from a real person's recording with their consent. It may not be used to make other voices.
+The room, and Luci with her pop-up book, were made with Meta Muse Image 2 and Muse Video 2 on fal, from Havenby's character art. The silhouettes outside the window are Muse Image 2 as well.
 
 [SmartSpectra Node SDK](https://presagetech.com/docs/smartspectra-sdk/nodejs) by Presage, under its own licence. Electron and esbuild.
 The window setup follows the pattern in the SDK's Electron documentation. Code in this repository is MIT.

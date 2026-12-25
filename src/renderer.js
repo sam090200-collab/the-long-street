@@ -46,28 +46,27 @@ function showDoor() {
         ? `You missed the ending on ${when}. You got as far as ${LINES[place.line].place}, ${WHY.settled}. ${tonight}`
         : `On ${when} the story stopped at ${LINES[place.line].place}, ${WHY[place.why] ?? ''}. ${tonight}`;
   }
-  lightFrom(place ? LINES[resume(place.line).line].stop : 0);
+  arrive(place ? LINES[resume(place.line).line].stop : 0);
 }
 
-// ---- the street ----
-const luci = document.querySelectorAll('#luci video');
-const HOME = [235, 440]; // the lamp by Havenby's own door, never turned down
-const LAMPS = [...STREET.map((s) => s.lamp), HOME];
-function drawStreet() {
-  $('lamps').innerHTML = LAMPS.map(([x, y]) => `<div class="lamp lit" style="--x:${x}px;--y:${y}px"></div>`).join('');
+// ---- the room ----
+const luci = document.querySelectorAll('#stage video[loop]');
+const flame = document.querySelector('.flame');
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Every lamp Luci turns down out there makes this room a little dimmer too.
+const lampsOut = (n) => document.body.style.setProperty('--out', n);
+function arrive(stop) {
+  lampsOut(stop);
+  for (const img of document.querySelectorAll('#residents img')) img.classList.toggle('here', img.dataset.who === STREET[stop].who);
 }
-// Moves the painting so this stop's lamp hangs above and to the right of Luci.
-function walkTo(stop, who = STREET[stop]?.who) {
-  const [x, y] = LAMPS[stop];
-  const at = (v, size, view, want) => Math.min(0, Math.max(view - size, want - v)); // never past the painting's edge
-  $('world').style.translate = `${at(x, 1904, 1280, 760)}px ${at(y, 1328, 720, 330)}px`;
-  for (const img of document.querySelectorAll('#residents img')) img.classList.toggle('here', img.dataset.who === who);
+flame.onended = () => $('luci').classList.remove('blazing');
+flame.onplaying = () => $('luci').classList.add('blazing');
+function blaze() { flame.currentTime = 0; flame.play().catch(() => {}); }
+function flyPast() {
+  $('stage').classList.remove('passing');
+  void $('stage').offsetWidth; // restarts the animation
+  $('stage').classList.add('passing');
 }
-function lightFrom(stop) {
-  document.querySelectorAll('.lamp').forEach((el, i) => el.classList.toggle('lit', i >= stop));
-  walkTo(stop);
-}
-const lampOut = (stop) => document.querySelectorAll('.lamp')[stop].classList.remove('lit');
 
 // ---- voice ----
 // Narration is recorded (audio/<id>.mp3). A missing clip falls back to the computer's voice, then to captions alone.
@@ -156,14 +155,14 @@ async function begin(useCamera) {
   let i = from.line;
 
   document.body.dataset.scene = useCamera && !config.simulated ? 'framing' : 'story';
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) luci.forEach((v) => v.play());
+  if (!still) luci.forEach((v) => v.play());
   $('controls').hidden = false;
   $('panel').hidden = $('toggle-panel').hidden = !useCamera;
   $('simulated').textContent = [config.simulated && (config.replay ? 'REPLAYED RECORDING' : 'SIMULATED SIGNAL'), config.logging && 'SAVING A TEST LOG'].filter(Boolean).join(' · ');
   $('simulated').hidden = !$('simulated').textContent;
   $('preview').hidden = config.simulated;
   $('line').textContent = '';
-  lightFrom(LINES[i].stop);
+  arrive(LINES[i].stop);
 
   if (useCamera) {
     signal = openSignal(config, (r) => { latest = r; settle.add(r); if (config.logging) window.goodnight.log({ pulse: r }); }, (f) => { settle.addFace(f); face = f; }, (h) => { hint = h; },
@@ -218,10 +217,15 @@ async function begin(useCamera) {
   else if (place && place.why !== 'ending') await speak(`again-${LINES[i].stop}`, again(LINES[i].place), 0);
   while (!me.stopped) {
     const line = LINES[i];
-    if (line.first) lightFrom(line.stop);
+    if (line.first) arrive(line.stop);
+    // Each new story starts with a little fire from the book, and then someone flies past. Both stop as you settle.
+    if (!still && calm < 0.6) {
+      if (line.first && line.stop > 0) blaze();
+      else if (LINES[i - 1]?.first) flyPast();
+    }
     await speak(`line-${i}`, line.text, calm);
     if (me.stopped) break; // interrupted: keep this line as the place, so it is heard again
-    if (line.last) lampOut(line.stop);
+    if (line.last) lampsOut(line.stop + 1);
     i = (i + 1) % LINES.length;
     why = i === 0 ? 'ending' : settled ? 'settled' : outOfTime() ? 'timer' : null;
     if (why) break;
@@ -235,7 +239,6 @@ async function begin(useCamera) {
   if (signal) await signal.close().catch((e) => console.error(e));
   if (why !== 'you') {
     document.body.dataset.scene = why === 'ending' ? 'ending' : 'closed';
-    if (why === 'ending') walkTo(STREET.length);
     for (const [n, text] of CLOSING[why].entries()) { if (me.stopped) break; await speak(`${why}-${n}`, text, why === 'ending' ? calm : 1); await wait(1200); }
     $('line').textContent = '';
     document.body.dataset.scene = 'closed';
@@ -269,5 +272,4 @@ addEventListener('click', () => { if (night?.wake) stop(); });
 
 addEventListener('pagehide', () => night?.leave?.());
 
-drawStreet();
 showDoor();
