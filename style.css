@@ -51,6 +51,10 @@ body:not([data-scene=door]) #door { display: none; }
 .logo { float: right; width: 108px; margin: -6px -8px 0 0; }
 h1 { margin: 0 0 6px; font-size: 40px; font-weight: normal; }
 h2 { margin: 0 0 4px; font-size: 18px; color: var(--lamp); font-weight: normal; }
+/* On the dark screen: how far you got, then nothing. */
+body[data-scene=closed] #line { top: 46%; color: var(--soft); opacity: 0; animation: gone 30s 6s ease-in; animation-fill-mode: backwards; }
+@keyframes gone { 0% { opacity: 0; } 8%, 70% { opacity: .75; } 100% { opacity: 0; } }
+.dare { margin: 0 0 6px; font-size: 26px; color: var(--lamp); }
 .lead { margin: 0 0 14px; font-size: 20px; }
 #bookmark { margin: 0 0 14px; padding-left: 14px; border-left: 3px solid var(--lamp); }
 ul { margin: 0 0 16px; padding-left: 20px; font-size: 16px; }

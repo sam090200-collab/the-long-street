@@ -4,7 +4,7 @@
   "description": "Can you stay awake for the ending? A bedtime story that stops where you settle.",
   "main": "src/main.js",
   "scripts": {
-    "test": "node --test src/settle.test.js",
+    "test": "node --test",
     "build": "esbuild src/renderer.js --bundle --outfile=dist/renderer.js --platform=browser --format=iife --log-level=warning",
     "start": "npm run build && electron ."
   },

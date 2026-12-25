@@ -3,7 +3,8 @@ const { SmartSpectraSDK, ValidationCode, SmartSpectraErrorCode, MetricType } = r
 const { decodeMetrics } = require('@smartspectra/node-sdk/messages');
 const { createSettle } = require('./settle');
 const readFace = require('./face');
-const { STREET, LINES, CLOSING, LOST, again, resume } = require('./story');
+const { createStir } = require('./stir');
+const { STREET, LINES, CLOSING, STIR, LOST, again, resume } = require('./story');
 
 const LIMIT_S = { camera: 12 * 60, none: 5 * 60 };
 const HINTS = {
@@ -30,6 +31,7 @@ const loadPlace = () => {
 const savePlace = (line, why) => localStorage.setItem('place', JSON.stringify({ line, why, at: new Date().toISOString() }));
 
 const WHY = { settled: 'where your pulse settled', timer: 'because it was getting late', you: 'because you stopped it' };
+const lamp = (line) => `lamp ${LINES[line].stop + 1} of ${STREET.length}`;
 function showDoor() {
   document.body.dataset.scene = 'door';
   luci.forEach((v) => v.pause());
@@ -43,7 +45,7 @@ function showDoor() {
     $('bookmark').textContent = place.why === 'ending'
       ? `You heard the ending on ${when}. The lamplighter is back at the corner.`
       : place.why === 'settled'
-        ? `You missed the ending on ${when}. You got as far as ${LINES[place.line].place}, ${WHY.settled}. ${tonight}`
+        ? `You missed the ending on ${when}. You got as far as ${lamp(place.line)}, ${LINES[place.line].place}, ${WHY.settled}. ${tonight}`
         : `On ${when} the story stopped at ${LINES[place.line].place}, ${WHY[place.why] ?? ''}. ${tonight}`;
   }
   arrive(place ? LINES[resume(place.line).line].stop : 0);
@@ -148,7 +150,7 @@ async function begin(useCamera) {
     return;
   }
   const me = night = { stopped: null, lost: null };
-  const settle = createSettle();
+  const settle = createSettle(), stir = createStir();
   let latest = null, face = null, hint = config.simulated ? '' : 'Starting the camera.', signal = null;
   const place = loadPlace();
   const from = resume(place?.line ?? 0);
@@ -165,7 +167,7 @@ async function begin(useCamera) {
   arrive(LINES[i].stop);
 
   if (useCamera) {
-    signal = openSignal(config, (r) => { latest = r; settle.add(r); if (config.logging) window.goodnight.log({ pulse: r }); }, (f) => { settle.addFace(f); face = f; }, (h) => { hint = h; },
+    signal = openSignal(config, (r) => { latest = r; settle.add(r); if (config.logging) window.goodnight.log({ pulse: r }); }, (f) => { settle.addFace(f); stir.addFace(f); face = f; }, (h) => { hint = h; },
       (code, message, retryable) => { console.error('SmartSpectra', code, message, retryable); 
         // Marked retryable, but the SDK has already ended the session by then. A dark room makes webcams this slow.
         if (code === 'kSustainedLowFrameRate') me.lost = 'The camera is too slow to read you, which usually means the room is too dark. Try a small lamp facing you.';
@@ -190,7 +192,7 @@ async function begin(useCamera) {
   document.body.dataset.scene = 'story';
 
   const startedAt = now();
-  let calm = 0, settled = false;
+  let calm = 0, settled = false, stirs = 0, noticed = false;
   const ticker = setInterval(() => {
     const s = settle.state(now());
     // Losing the signal must never close the story, and must not keep a camera-length night waiting.
@@ -202,7 +204,7 @@ async function begin(useCamera) {
     if (config.logging) window.goodnight.log({ t: now(), line: i, hint, lost: me.lost, ...s, settled, face });
     $('pulse').firstElementChild.textContent = s.readable && !me.lost ? Math.round(latest.value) : '--';
     $('meter').setAttribute('aria-valuenow', Math.round(calm * 100));
-    $('why').textContent = me.lost ? `${me.lost} The story will close on a timer.`
+    $('why').textContent = noticed ? 'You moved, and Luci noticed.' : me.lost ? `${me.lost} The story will close on a timer.`
       : (hint || (!s.readable ? 'Looking for your pulse. This takes about half a minute.'
         : s.baseline === null ? 'Finding tonight\'s starting point.'
         : !s.judged ? 'Waiting for half a minute of clear readings.'
@@ -230,6 +232,13 @@ async function begin(useCamera) {
     why = i === 0 ? 'ending' : settled ? 'settled' : outOfTime() ? 'timer' : null;
     if (why) break;
     await wait(1100 + 2200 * calm);
+    if (me.stopped || settled || !stir.take(now(), calm)) continue;
+    noticed = true;
+    if (!still) blaze();
+    const n = stirs++ % STIR.length;
+    await speak(`stir-${n}`, STIR[n], calm);
+    await wait(1100);
+    noticed = false;
   }
   me.leave = null;
   why = me.stopped ? 'you' : why;
@@ -240,7 +249,7 @@ async function begin(useCamera) {
   if (why !== 'you') {
     document.body.dataset.scene = why === 'ending' ? 'ending' : 'closed';
     for (const [n, text] of CLOSING[why].entries()) { if (me.stopped) break; await speak(`${why}-${n}`, text, why === 'ending' ? calm : 1); await wait(1200); }
-    $('line').textContent = '';
+    $('line').textContent = why === 'ending' ? 'You stayed awake for all seven lamps.' : `Tonight you reached ${lamp(i)}.`;
     document.body.dataset.scene = 'closed';
     if (!me.stopped) await new Promise((r) => { me.wake = r; }); // stay dark until a key or click
   }

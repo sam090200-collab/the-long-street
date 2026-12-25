@@ -72,6 +72,15 @@ const CLOSING = {
   timer: ["It is late, and I am going home.", "The war will keep. Good night."],
 };
 
+// What she says when you move.
+const STIR = [
+  "Still awake?",
+  "I saw that.",
+  "Oh. You are still here. Good.",
+  "The dragon thinks you moved.",
+  "No. That was not the ending.",
+];
+
 const again = (place) => `Last time, we stopped at ${place}.`;
 
 // Settling takes about two minutes. Too near the end there is not enough story left for that, so Luci loses her place.
@@ -82,4 +91,4 @@ function resume(line) {
   return { line: lost ? LINES.findIndex((l) => l.stop === BACK_TO) : line, lost };
 }
 
-module.exports = { STREET, LINES, CLOSING, LOST, again, resume };
+module.exports = { STREET, LINES, CLOSING, STIR, LOST, again, resume };
