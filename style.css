@@ -93,4 +93,5 @@ body[data-scene=framing] #preview { width: min(62vw, 100vh); }
 body:not([data-scene=framing]) #anyway { display: none; }
 #controls { position: fixed; right: 20px; bottom: 20px; display: flex; gap: 10px; }
 @media (max-aspect-ratio: 1/1) { #lanterns { gap: 6px; bottom: 74px; } #panel { bottom: auto; top: 20%; } body[data-scene=framing] #panel { top: 24%; } }
+@media (min-height: 1000px) and (min-aspect-ratio: 1/1) { #door, #panel, #controls, #lanterns { zoom: 1.6; } body[data-scene=framing] #panel { zoom: 1; } }
 @media (prefers-reduced-motion: reduce) { .flyer { display: none; } #lanterns.stirred .here { animation: none; } }

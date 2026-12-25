@@ -97,6 +97,7 @@ const spoken = (text, calm) => new Promise((done, fail) => {
 });
 function speak(id, text, calm) {
   $('line').textContent = text;
+  window.goodnight.log({ said: id, at: now(), calm });
   return played(id, calm).catch(() => spoken(text, calm)).catch(() => wait(Math.max(2500, text.length * 65)));
 }
 
@@ -202,7 +203,8 @@ async function begin(useCamera) {
     const s = settle.state(now());
     // Losing the signal must never close the story, and must not keep a camera-length night waiting.
     // Kept once reached: the story can only stop between lines, and the moment may have passed by then.
-    settled ||= useCamera && !me.lost && s.settled;
+    // Moving takes it back, though.
+    settled = useCamera && !me.lost && stir.quiet(now()) && (settled || s.settled);
     calm = s.calm;
     document.body.style.setProperty('--calm', calm.toFixed(3));
     if (!useCamera) return;

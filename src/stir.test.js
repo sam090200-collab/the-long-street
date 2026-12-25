@@ -29,3 +29,12 @@ test('constant fidgeting gets a word every 40 seconds at most', () => {
 test('nobody is called out when they are close to settling', () => {
   assert.deepStrictEqual(run((t) => (t < 20 ? 640 : 710), () => 0.7), []);
 });
+test('after a movement it takes 15 quiet seconds before the story may stop', () => {
+  const stir = createStir();
+  assert.ok(stir.quiet(0));
+  for (let t = 0; t <= 60; t += 0.5) {
+    stir.addFace({ t, x: t < 20 ? 640 : 710, y: 370, eyes: 100 });
+    if (t === 21 || t === 34) assert.ok(!stir.quiet(t));
+  }
+  assert.ok(stir.quiet(60));
+});

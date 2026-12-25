@@ -31,9 +31,10 @@ app.whenReady().then(() => {
   ipcMain.on('goodnight:log', (_e, line) => { if (logFile) fs.appendFileSync(logFile, `${JSON.stringify(line)}\n`); });
 
   const win = new BrowserWindow({
-    width: 1280, height: 720, backgroundColor: '#0b1020', autoHideMenuBar: true, title: 'The Long Street',
+    width: 1280, height: 720, fullscreen: process.argv.includes('--fullscreen'), backgroundColor: '#0b1020', autoHideMenuBar: true, title: 'The Long Street',
     webPreferences: { preload: require.resolve('@smartspectra/node-sdk/preload'), contextIsolation: true, sandbox: true, backgroundThrottling: false },
   });
+  if (process.argv.includes('--fullscreen')) win.setAlwaysOnTop(true, 'screen-saver'); // for filming: nothing else gets into the picture
   bindSmartSpectraIpc(win);
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   win.webContents.on('will-navigate', (e) => e.preventDefault());

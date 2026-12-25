@@ -28,9 +28,9 @@ For a good reading: a small lamp facing you, your face towards the camera, the b
 - Readings that are not marked `stable`, or have confidence under 40, are ignored. So are values outside 35 to 180.
 - The median of the first 20 good readings is tonight's starting point.
 - You have settled when, over the last 30 seconds, the middle 80% of readings are within 10 bpm of each other, the median is no more than 3 bpm above the starting point, and the newer half is not climbing (at most 1.5 bpm above the older half). At least 60 seconds must have passed since the starting point was found.
-- Your head must also have been still: over the same 30 seconds, the nose moves no more than 12% of the distance between your eyes from one second to the next, in at least 70% of them.
+- Your head must also have been still: over the same 30 seconds, the nose moves no more than 12% of the distance between your eyes from one second to the next, in at least 70% of them. One clear turn of the head, and the story waits for 15 quiet seconds, even if it was about to stop.
 - The closer you are to that, and the longer the story has run, the quieter the voice, the longer the pauses and the dimmer the lamps.
-- Turn your head early on and Luci looks up from her book, the lantern flickers, she says something like "Still awake?", and the paper dragon puffs a little fire ([`src/stir.js`](src/stir.js)). She waits for the end of her sentence, speaks up at most once every 40 seconds, and leaves you alone once you are close to settling. This never changes when the story stops.
+- Turn your head early on and Luci looks up from her book, the lantern flickers, she says something like "Still awake?", and the paper dragon puffs a little fire ([`src/stir.js`](src/stir.js)). She waits for the end of her sentence, speaks up at most once every 40 seconds, and leaves you alone once you are close to settling.
 - If the camera loses you, the story carries on. Missing data never counts as settling. After 12 minutes it closes by itself.
 
 Tried and left out: breathing rate, which was often unstable in our tests, and closed eyes, which blink detection did not show reliably.

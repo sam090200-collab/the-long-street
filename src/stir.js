@@ -1,9 +1,10 @@
-// Notices a real movement of the head, so Luci can look up from her book. It never decides when the story stops.
+// Notices a real movement of the head. Luci looks up from her book, and the story will not stop until you have been quiet again.
 'use strict';
 
 const RULES = {
   move: 0.4,      // eye distances within about a second: real listeners stayed under 0.35 nearly always, a turn passed 0.6
   freshS: 12,     // a movement older than this is not worth mentioning
+  quietS: 15,     // how long since the last movement before the story may stop
   everyS: 40,     // she doesn't nag
   maxCalm: 0.6,   // and she lets you be once you are getting close
 };
@@ -29,8 +30,9 @@ function createStir(rules = RULES) {
   }
 
   const moving = (now) => now - seenAt < 1.5;
+  const quiet = (now) => now - seenAt >= rules.quietS;
 
-  return { addFace, take, moving };
+  return { addFace, take, moving, quiet };
 }
 
 module.exports = { createStir };
