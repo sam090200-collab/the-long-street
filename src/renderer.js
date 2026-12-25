@@ -69,10 +69,15 @@ function arrive(stop) {
 flame.onended = () => $('luci').classList.remove('blazing');
 flame.onplaying = () => $('luci').classList.add('blazing');
 function blaze() { flame.currentTime = 0; flame.play().catch(() => {}); }
+// Outside the window. Both clips start from the same picture, so one melts into the other.
+const passes = document.querySelectorAll('.view.pass');
+passes.forEach((v) => {
+  v.playbackRate = v.defaultPlaybackRate = 0.75;
+  v.ontimeupdate = () => $('stage').classList.toggle('passing', v.currentTime < v.duration - 0.7);
+});
 function flyPast() {
-  $('stage').classList.remove('passing');
-  void $('stage').offsetWidth; // restarts the animation
-  $('stage').classList.add('passing');
+  const v = [...passes].find((p) => p.offsetParent); // the room in use: wide or tall
+  if (v) { v.currentTime = 0; v.play().catch(() => {}); }
 }
 
 // ---- voice ----

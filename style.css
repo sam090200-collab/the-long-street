@@ -12,17 +12,10 @@ body { margin: 0; height: 100vh; overflow: hidden; background: var(--night); col
 /* Outside: angels and demons pass behind the window frame, the curtain and the plant. */
 .glass { position: absolute; inset: 0; mask: url(art/glass-wide.webp) 0 0 / 100% 100%; }
 .tall .glass { mask-image: url(art/glass-tall.webp); }
-.flyer { position: absolute; left: -150px; top: 200px; width: 190px; height: 190px; opacity: 0; }
-.tall .flyer { left: -170px; top: 430px; }
-.flyer b { position: absolute; inset: 0; background: center / contain no-repeat; }
-.flyer.angel { --up: url(art/fly-angel-up.webp); --down: url(art/fly-angel-down.webp); }
-.flyer.demon { --up: url(art/fly-demon-up.webp); --down: url(art/fly-demon-down.webp); margin-top: 40px; }
-.flyer b:first-child { background-image: var(--up); animation: flap .75s ease-in-out infinite alternate; }
-.flyer b:last-child { background-image: var(--down); animation: flap .75s ease-in-out infinite alternate-reverse; }
-@keyframes flap { 0%, 25% { opacity: 1; } 75%, 100% { opacity: 0; } }
-.passing .angel { animation: pass 11s linear; }
-.passing .demon { animation: pass 11s linear 3.5s; }
-@keyframes pass { from { translate: 0 90px; opacity: .85; } 50% { translate: 350px 0; } to { translate: 700px -90px; opacity: .85; } }
+.room .view { position: absolute; left: 0; top: 0; width: 486px; height: 864px; }
+.tall .view { left: -154px; top: 50px; width: 608px; height: 1081px; }
+.view.pass { opacity: 0; transition: opacity .8s; }
+.passing .view.pass { opacity: 1; }
 /* Luci is her own layer, cut out, sitting on the bottom edge whatever the window's shape. */
 #luci { --size: min(85vh, 112vw); position: absolute; left: 53%; bottom: 0; width: var(--size); height: var(--size); translate: -50%; filter: drop-shadow(1vh 2vh 2vh rgb(5 3 15 / .6)) brightness(calc(1 - var(--out) * .03)); transition: opacity 3s, filter 4s; }
 @media (max-aspect-ratio: 1/1) { #luci { left: 50%; } }
@@ -94,4 +87,4 @@ body:not([data-scene=framing]) #anyway { display: none; }
 #controls { position: fixed; right: 20px; bottom: 20px; display: flex; gap: 10px; }
 @media (max-aspect-ratio: 1/1) { #lanterns { gap: 6px; bottom: 74px; } #panel { bottom: auto; top: 20%; } body[data-scene=framing] #panel { top: 24%; } }
 @media (min-height: 1000px) and (min-aspect-ratio: 1/1) { #door, #panel, #controls, #lanterns { zoom: 1.6; } body[data-scene=framing] #panel { zoom: 1; } }
-@media (prefers-reduced-motion: reduce) { .flyer { display: none; } #lanterns.stirred .here { animation: none; } }
+@media (prefers-reduced-motion: reduce) { #lanterns.stirred .here { animation: none; } }
