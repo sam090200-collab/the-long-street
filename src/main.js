@@ -17,6 +17,9 @@ function readKey() {
   try { return fs.readFileSync(path.join(root, 'presage-key.txt'), 'utf8').trim(); } catch { return ''; }
 }
 
+// Windows pauses video in a covered window, and the camera reading would stop with it.
+app.commandLine.appendSwitch('disable-features', 'CalculateNativeWinOcclusion');
+
 app.whenReady().then(() => {
   // Camera only, for our own page only. Never the microphone.
   session.defaultSession.setPermissionRequestHandler((wc, permission, callback, details) => {

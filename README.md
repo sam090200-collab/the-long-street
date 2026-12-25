@@ -17,7 +17,7 @@ No key or camera? Choose **Begin without a camera** for a five-minute version, o
 `npm start -- --simulate` to see the logic with a made-up signal, labelled as simulated on screen.
 `npm start -- --replay=night-<time>.log` plays a saved test log back through the app, also labelled.
 
-Tested on Windows 11. The first `npm install` is large because the SDK ships a runtime for every platform.
+Tested on Windows 11. The first `npm start` downloads Electron, so it takes a little longer.
 
 For a good reading: a small lamp facing you, your face towards the camera, the blanket below your chest, and the laptop on something that doesn't move.
 
