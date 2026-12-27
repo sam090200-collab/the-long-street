@@ -597,6 +597,29 @@
           if (clock() - turnedAt >= TURN_S) $("head").classList.remove("turned");
         }, TURN_S * 1e3 + 20);
       };
+      var rest = $("rest");
+      function showRest() {
+        let why;
+        try {
+          why = JSON.parse(localStorage.getItem("place")).why;
+        } catch {
+        }
+        const show = document.body.dataset.scene === "closed" && why === "settled" && $("line").textContent.startsWith("Tonight you reached");
+        if (show !== rest.hidden) return;
+        rest.hidden = !show;
+        document.body.classList.toggle("resting", show);
+        if (show) $("carry").focus();
+      }
+      var watch = new MutationObserver(showRest);
+      watch.observe(document.body, { attributeFilter: ["data-scene"] });
+      watch.observe($("line"), { childList: true });
+      rest.addEventListener("click", (e) => {
+        if (!e.target.closest("button")) e.stopPropagation();
+      });
+      addEventListener("keydown", (e) => {
+        if (!rest.hidden && e.key !== "Escape") e.stopImmediatePropagation();
+      }, true);
+      $("carry").onclick = () => setTimeout(() => $("begin").click());
       var players = [new Audio(), new Audio()];
       var turn = 0;
       $("begin").addEventListener("click", () => {
