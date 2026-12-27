@@ -6,6 +6,7 @@ import esbuild from 'esbuild';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..'), out = join(root, 'web/dist');
 let html = await readFile(join(root, 'index.html'), 'utf8');
+const head = await readFile(join(root, 'web/head.svg'), 'utf8');
 function swap(from, to) {
   if (!html.match(from)) throw new Error(`index.html changed: ${from}`);
   html = html.replace(from, () => to);
@@ -25,9 +26,14 @@ swap(/<section class="consent"[\s\S]*?<\/section>/, `<section aria-labelledby="d
   </section>`);
 swap('Turn on camera and begin', 'Begin');
 swap(/<p class="small">.*<\/p>/, '<p class="small">Best with sound. <a href="https://youtu.be/yKC7fSSiqYg">Watch it with a real pulse</a> · <a href="https://github.com/sam090200-collab/the-long-street">Get the real app</a></p>');
-swap('<div id="meter"', `<div id="act"><svg id="head" viewBox="0 0 52 52" aria-hidden="true"><path d="M6 52c0-12 9-16 20-16s20 4 20 16z" fill="#6b7392"/><ellipse cx="26" cy="22" rx="14" ry="17" fill="#f0c9a0"/><g fill="#221a08"><circle cx="20" cy="20" r="2"/><circle cx="32" cy="20" r="2"/><path d="M26 22l-2 6h4z"/></g></svg><button id="turn" class="primary">Turn my head</button></div>
+swap('<div id="meter"', `<div id="act">${head}<button id="turn" class="primary">Turn my head</button></div>
     <div id="meter"`);
-swap('<script src="dist/renderer.js"></script>', '<p id="back">Tap or press any key to go back.</p>\n<script src="web.js"></script>');
+swap('<script src="dist/renderer.js"></script>', `<section id="rest" aria-labelledby="rest-title" hidden>
+  <h2 id="rest-title">You lay still, so the story stopped.</h2>
+  <p>That is what it does when you settle. To hear more, carry on, and press "Turn my head" every ten seconds or so. Luci will keep talking.</p>
+  <div class="buttons"><button id="carry" class="primary">Carry on with the story</button><button id="leave">Back to the first page</button></div>
+</section>
+<p id="back">Tap or press any key to go back.</p>\n<script src="web.js"></script>`);
 
 await rm(out, { recursive: true, force: true });
 await mkdir(out, { recursive: true });

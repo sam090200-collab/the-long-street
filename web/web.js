@@ -25,6 +25,26 @@ $('turn').onclick = () => {
   setTimeout(() => { if (clock() - turnedAt >= TURN_S) $('head').classList.remove('turned'); }, TURN_S * 1000 + 20);
 };
 
+// When the story stops because you lay still, the dark screen says so and offers to carry on.
+const rest = $('rest');
+function showRest() {
+  let why;
+  try { why = JSON.parse(localStorage.getItem('place')).why; } catch {}
+  // The renderer writes "Tonight you reached lamp ..." once Luci has said good night.
+  const show = document.body.dataset.scene === 'closed' && why === 'settled' && $('line').textContent.startsWith('Tonight you reached');
+  if (show !== rest.hidden) return;
+  rest.hidden = !show;
+  document.body.classList.toggle('resting', show);
+  if (show) $('carry').focus();
+}
+const watch = new MutationObserver(showRest);
+watch.observe(document.body, { attributeFilter: ['data-scene'] });
+watch.observe($('line'), { childList: true });
+// Any tap or key leaves the dark screen, so only the buttons and Esc may do that from in here.
+rest.addEventListener('click', (e) => { if (!e.target.closest('button')) e.stopPropagation(); });
+addEventListener('keydown', (e) => { if (!rest.hidden && e.key !== 'Escape') e.stopImmediatePropagation(); }, true);
+$('carry').onclick = () => setTimeout(() => $('begin').click()); // after this click has closed the night
+
 // iPhones only let a player start by itself once a tap has touched it, so two are kept and take turns.
 const players = [new Audio(), new Audio()];
 let turn = 0;
