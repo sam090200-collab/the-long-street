@@ -25,4 +25,27 @@ body.resting #lanterns { bottom: 58%; }
 #rest .buttons { justify-content: center; }
 @media (max-height: 500px) { body.resting #line { top: 6%; } body.resting #lanterns { bottom: 64%; } #rest { top: 40%; } #rest p { margin-bottom: 12px; font-size: 16px; } }
 @keyframes back { from { opacity: 0; } }
-@media (max-aspect-ratio: 1/1) { #panel { width: calc(100vw - 40px); } #why { width: auto; } #door { padding: 20px 22px; } .logo { width: 72px; } h1 { font-size: 32px; } }
+@media (max-aspect-ratio: 1/1) { #door { padding: 20px 22px; } .logo { width: 72px; } h1 { font-size: 32px; } }
+/* Held upright, the signal is a bar along the bottom and Luci sits on top of it, so it never covers her face. */
+@media (max-aspect-ratio: 1/1) {
+  body { --bar: 206px; }
+  #luci { --size: min(100dvh - var(--bar) - 17vh, 112vw); bottom: calc(var(--bar) - 2px); }
+  #panel { left: 0; right: 0; top: auto; bottom: 0; height: var(--bar); padding: 14px 16px; border-radius: 0; background: #0d1326; align-items: start; }
+  #panel > div { flex: 1; }
+  #why { width: auto; }
+  #act { margin-top: 6px; }
+  #head { width: 62px; }
+  #meter { position: absolute; left: 0; right: 0; top: 0; margin: 0; border-radius: 0; }
+  #controls { bottom: 24px; right: 16px; }
+  body[data-scene=story] #lanterns { z-index: 1; right: 16px; bottom: 134px; }
+}
+@media (max-aspect-ratio: 1/1) and (min-width: 800px) {
+  body { --bar: 148px; }
+  #panel > div { display: grid; grid-template-columns: auto 1fr; column-gap: 24px; padding-right: 250px; }
+  #act { grid-area: 1 / 1 / 4; margin: 0; }
+  #head { width: 84px; }
+  #controls { bottom: 20px; right: 24px; }
+  body[data-scene=story] #lanterns { right: 24px; bottom: 88px; }
+}
+/* A phone on its side is short, so the panel is narrower and stays clear of her. */
+@media (max-height: 500px) and (min-aspect-ratio: 1/1) { #panel { left: 10px; bottom: 10px; padding: 8px 12px; } #why { width: 196px; font-size: 13px; } #pulse b { font-size: 24px; } #act { margin-top: 4px; gap: 8px; } #act button { font-size: 16px; padding: 8px 14px; } #head { width: 54px; } }
